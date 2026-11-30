@@ -171,6 +171,21 @@ Read this section first. Open the linked managed source when a rule is relevant,
 - **RTL-007 — Avoid snapshot-only and duplicate confidence** — Prefer explicit behavioral assertions over broad DOM snapshots. Use small snapshots only when the serialized or rendered shape is itself a meaningful contract. ([details](modules/testing-library/technologies/typescript/react/testing-library/README.md))
 - **VITEST-001 — Separate execution kinds with names and scripts** — Keep tests at their dependency scope; encode kind in filenames such as .unit.test.ts, .integration.test.ts, or .bench.ts. ([details](modules/vitest/technologies/tooling/vitest/README.md))
 - **VITEST-002 — Do not commit focused or silently disabled tests** — Focused tests such as `test.only`/`describe.only` fail deterministic verification. ([details](modules/vitest/technologies/tooling/vitest/README.md))
+- **UI-001 — Use surfaces to communicate structure, not to decorate every section** — Use raised surfaces for meaningful semantic units; otherwise use hierarchy, spacing, headings, separators, lists, tables, or rows. ([details](modules/ui/conventions/interface-design/README.md))
+- **UI-002 — Show information where it changes a decision** — Give prominence only to information that changes understanding or next action; do not repeat facts already visible. ([details](modules/ui/conventions/interface-design/README.md))
+- **UI-005 — Make primary workflows keyboard-first and commands discoverable** — Make every primary workflow keyboard-completable. ([details](modules/ui/conventions/interface-design/README.md))
+- **UI-006 — Make interactive data views accessible and shareable** — Use charts only when interaction adds understanding; provide equivalent structured values. ([details](modules/ui/conventions/interface-design/README.md))
+- **UI-007 — Make primary workflows work on touch and mobile** — Preserve primary tasks, hierarchy, state, and required actions on representative mobile and touch input. ([details](modules/ui/conventions/interface-design/README.md))
+- **UI-008 — Make numeric editor controls precision-first** — Provide directly editable numeric values for precision-sensitive parameters, including dimensions, position, rotation, timing, cuts, simulation settings, and effect parameters. Do not use slider-only controls; a value label or tooltip is not exact entry. ([details](modules/ui/conventions/interface-design/README.md))
+- **UI-009 — Make functional screens task-first, not promotional** — Apply `PRINCIPLE-009`: on representative target viewports, put the primary task, current content or state, and frequent actions before product self-description. ([details](modules/ui/conventions/interface-design/README.md))
+- **UI-010 — Make persistent UI earn its space** — Every persistent navigation item, toolbar control, panel, badge, card, or link must support a recurring task, a real destination, or decision-relevant state. ([details](modules/ui/conventions/interface-design/README.md))
+- **UI-011 — Make empty states operational** — State what is absent and expose the most likely next action. ([details](modules/ui/conventions/interface-design/README.md))
+- **UI-012 — Make interactive tools direct-manipulation first** — For editors and workspace-oriented tools, let users select, move, resize, connect, scrub, reorder, edit, or otherwise act on the represented object directly when the domain has a natural interaction for it. ([details](modules/ui/conventions/interface-design/README.md))
+- **UI-013 — Give each interaction one owner and protect its geometry** — Give each gesture and interaction state machine one authoritative owner. Parent and child layers must not independently implement competing selection rectangles, dragging, panning, resizing, connection gestures, timeline scrubbing, or equivalent behavior for the same physical input. ([details](modules/ui/conventions/interface-design/README.md))
+- **UI-014 — Define navigable UI behavior as a state graph** — Make the important pages and interactive modes of a workflow inspectable as states with defined events, guards, transitions, and observable outcomes; nest local interaction modes under their page rather than multiplying ordinary data values into states. ([details](modules/ui/conventions/interface-design/README.md))
+- **MORITZUI-001 — Compose applications from public component tiers** — Select public exports by semantic responsibility: stable primitives, patterns compositions, data collections, and shell chrome. ([details](modules/moritzbrantner-ui/technologies/typescript/react/moritzbrantner-ui/README.md))
+- **MORITZUI-002 — Select one concrete theme contract** — Import exactly one concrete theme stylesheet per application surface. ([details](modules/moritzbrantner-ui/technologies/typescript/react/moritzbrantner-ui/README.md))
+- **MORITZUI-003 — Do not add counters or KPI cards by default** — Do not add cards, tiles, hero statistics, or dashboard widgets whose primary purpose is merely to display a count or total. ([details](modules/moritzbrantner-ui/technologies/typescript/react/moritzbrantner-ui/README.md))
 
 ## Installed modules
 
@@ -242,6 +257,15 @@ Read this section first. Open the linked managed source when a rule is relevant,
 - [modules/vitest/technologies/tooling/vitest/README.md](modules/vitest/technologies/tooling/vitest/README.md)
 - [modules/vitest/technologies/tooling/vitest/VITEST-001.json](modules/vitest/technologies/tooling/vitest/VITEST-001.json)
 - [modules/vitest/technologies/tooling/vitest/VITEST-002.json](modules/vitest/technologies/tooling/vitest/VITEST-002.json)
+
+### ui
+
+- [modules/ui/conventions/interface-design/README.md](modules/ui/conventions/interface-design/README.md)
+
+### moritzbrantner-ui
+
+- [modules/moritzbrantner-ui/technologies/typescript/react/moritzbrantner-ui/README.md](modules/moritzbrantner-ui/technologies/typescript/react/moritzbrantner-ui/README.md)
+- [modules/moritzbrantner-ui/technologies/typescript/react/moritzbrantner-ui/UI-PREFERENCES.md](modules/moritzbrantner-ui/technologies/typescript/react/moritzbrantner-ui/UI-PREFERENCES.md)
 
 ## Companion configuration assets
 
