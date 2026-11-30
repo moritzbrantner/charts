@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type JSX, type KeyboardEvent } from "react";
 
 import { Button } from "../internal/ui-primitives";
 
@@ -22,7 +22,6 @@ import type {
   ChartTreeSvgProps,
   ChartTreemapSvgProps,
 } from "./types";
-import type { JSX, KeyboardEvent } from "react";
 
 export function ChartTreemapSvg<TPayload = unknown>({
   ariaLabel = "Chart treemap",

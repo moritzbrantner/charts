@@ -25,7 +25,9 @@ const args = process.argv.slice(2);
 
 function option(name, fallback) {
   const entries = args.filter((arg) => arg.startsWith(`--${name}=`));
-  if (entries.length > 1) throw new Error(`Duplicate option: ${name}`);
+  if (entries.length > 1) {
+    throw new Error(`Duplicate option: ${name}`);
+  }
   return entries.length ? entries[0].slice(name.length + 3) : fallback;
 }
 
@@ -48,8 +50,9 @@ async function hashTree(directory, extensions) {
     entries.sort((a, b) => a.name.localeCompare(b.name));
     for (const entry of entries) {
       const name = path.join(relative, entry.name);
-      if (entry.isDirectory()) await visit(name);
-      else if (!extensions || extensions.some((extension) => name.endsWith(extension))) {
+      if (entry.isDirectory()) {
+        await visit(name);
+      } else if (!extensions || extensions.some((extension) => name.endsWith(extension))) {
         hash.update(name.split(path.sep).join("/"));
         hash.update("\0");
         hash.update(await readFile(path.join(directory, name)));
@@ -77,8 +80,9 @@ function markdown(report) {
     const operation = row.phase === "mount" ? "first-render" : row.phase;
     result += `| ${row.kind} | ${row.size} | ${row.provider} | ${operation} | ${format(row.prepareMs.median)} | ${formatSummary(row.apiMs)} | ${formatSummary(row.firstFrameMs)} | ${formatSummary(row.settledMs)} | ${formatSummary(row.interactionMs)} | ${row.settledMs.count} |\n`;
   }
-  if (report.failures.length)
+  if (report.failures.length) {
     result += `\n## Failures\n\n\`\`\`json\n${JSON.stringify(report.failures, null, 2)}\n\`\`\`\n`;
+  }
   result +=
     "\nRead benchmarks/providers/README.md for feature differences, correctness coverage, and interpretation limits.\n";
   return result;
@@ -117,8 +121,9 @@ async function serve(directory) {
         relative.startsWith("..") ||
         path.isAbsolute(relative) ||
         !(await stat(filename)).isFile()
-      )
+      ) {
         throw new Error("Not found");
+      }
       response.writeHead(200, {
         "Content-Type": mime[path.extname(filename)] ?? "application/octet-stream",
         "Cache-Control": "no-store",
@@ -159,7 +164,9 @@ async function run() {
     warmups: integer(option("warmups", smoke ? 1 : 2), "warmups", 1, 20),
     seed: integer(option("seed", 20260923), "seed", 0, 4294967295),
   };
-  if (new Set(config.sizes).size !== config.sizes.length) throw new Error("Duplicate sizes");
+  if (new Set(config.sizes).size !== config.sizes.length) {
+    throw new Error("Duplicate sizes");
+  }
   const output = path.resolve(option("out", path.join(root, "test-results/provider-bench")));
   await mkdir(output, { recursive: true });
   const report = {
@@ -223,7 +230,7 @@ async function run() {
       distSha256: await hashTree(path.join(root, "dist")),
     };
     await mkdir(path.join(output, "screenshots"), { recursive: true });
-    for (const kind of KINDS)
+    for (const kind of KINDS) {
       for (const size of config.sizes) {
         for (let round = 0; round < config.warmups + config.repeats; round += 1) {
           for (const provider of order(round)) {
@@ -246,7 +253,9 @@ async function run() {
               const errors = [];
               page.on("pageerror", (error) => errors.push(error.message));
               await page.goto(site.origin, { waitUntil: "networkidle" });
-              if (vendors[provider]) await page.addScriptTag({ path: vendors[provider].script });
+              if (vendors[provider]) {
+                await page.addScriptTag({ path: vendors[provider].script });
+              }
               await page.waitForFunction(() => Boolean(globalThis.providerBench));
               await page.evaluate(
                 ({ provider, kind, size, seed }) =>
@@ -268,9 +277,12 @@ async function run() {
                     : await deadline(
                         page.evaluate((phase) => globalThis.providerBench.step(phase), phase),
                       );
-                if (errors.length) throw new Error(errors.join("; "));
-                if (trial >= 0)
+                if (errors.length) {
+                  throw new Error(errors.join("; "));
+                }
+                if (trial >= 0) {
                   report.samples.push({ kind, size, provider, phase, trial, ...sample });
+                }
                 if (trial === 0 && ["mount", "window", "resize"].includes(phase)) {
                   const screenshotPath = path.join(
                     output,
@@ -299,6 +311,7 @@ async function run() {
           }
         }
       }
+    }
     report.status = "complete";
     assertComplete(report);
   } catch (error) {
@@ -307,11 +320,12 @@ async function run() {
     process.exitCode = 1;
   } finally {
     await browser?.close();
-    if (server)
+    if (server) {
       await new Promise((resolve) => {
         server.close(resolve);
         server.closeAllConnections();
       });
+    }
     await checkpoint();
   }
   console.log(`Evidence: ${path.join(output, "report.md")}`);
@@ -330,5 +344,9 @@ if (args[0] === "--compare") {
     Number(option("max-regression", 15)),
   );
   console.table(rows);
-  if (rows.some((row) => row.regression)) process.exitCode = 2;
-} else await run();
+  if (rows.some((row) => row.regression)) {
+    process.exitCode = 2;
+  }
+} else {
+  await run();
+}

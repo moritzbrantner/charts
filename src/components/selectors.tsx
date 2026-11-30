@@ -1,9 +1,8 @@
-import { CHART_VALUE_MODE_DEFINITIONS } from "../density";
+import { CHART_VALUE_MODE_DEFINITIONS, type ChartValueMode } from "../density";
 import { Button, Progress, ToggleGroup, ToggleGroupItem } from "../internal/ui-primitives";
 
 import { formatDomainRange, formatUnknownError, joinClassNames } from "./shared";
 
-import type { ChartValueMode } from "../density";
 import type {
   ChartBackendStatusProps,
   ChartRangeSelectorProps,

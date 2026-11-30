@@ -40,8 +40,8 @@ function complete() {
   const initial = fixture(16, 17);
   const replacement = fixture(16, 17, 1);
   const windowed = describe(replacement.points.slice(4, 8));
-  for (const kind of KINDS)
-    for (const provider of PROVIDERS)
+  for (const kind of KINDS) {
+    for (const provider of PROVIDERS) {
       for (const phase of phasesForKind(kind, 16)) {
         const data =
           phase === "mount" || phase === "select"
@@ -50,7 +50,7 @@ function complete() {
               ? replacement
               : windowed;
         const interaction = isInteractionPhase(phase);
-        for (let trial = 0; trial < 5; trial += 1)
+        for (let trial = 0; trial < 5; trial += 1) {
           report.samples.push({
             kind,
             size: 16,
@@ -69,7 +69,10 @@ function complete() {
             pointCount: phase === "destroy" ? 0 : data.points.length,
             domNodes: phase === "destroy" ? 0 : 10,
           });
+        }
       }
+    }
+  }
   return report;
 }
 
@@ -104,8 +107,9 @@ test("large fixtures do not use spread-argument min/max", () => {
 });
 
 test("invalid workloads fail rather than become empty fast charts", () => {
-  for (const value of [0, -1, NaN, Infinity, 1.5, "", "hello"])
+  for (const value of [0, -1, NaN, Infinity, 1.5, "", "hello"]) {
     assert.throws(() => integer(value, "value"));
+  }
   assert.throws(() => fixture(3));
   assert.throws(() => describe([]));
   assert.throws(() => describe([{ x: 1, y: NaN }]));
@@ -130,14 +134,18 @@ test("quantiles preserve input, interpolate medians and reject invalid samples",
   assert.equal(quantile(values, 0.95), 7.699999999999999);
   assert.deepEqual(values, [8, 2, 4, 6]);
   assert.deepEqual(summarize([3]), { count: 1, median: 3, p95: 3, min: 3, max: 3 });
-  for (const invalid of [[], [-1], [NaN], [Infinity]]) assert.throws(() => summarize(invalid));
+  for (const invalid of [[], [-1], [NaN], [Infinity]]) {
+    assert.throws(() => summarize(invalid));
+  }
   assert.throws(() => quantile([1], 2));
 });
 
 test("provider order rotates deterministically without omissions", () => {
   assert.deepEqual(order(0), PROVIDERS);
   assert.deepEqual(order(3), PROVIDERS);
-  for (const index of [0, 1, 2]) assert.deepEqual([...order(index)].sort(), [...PROVIDERS].sort());
+  for (const index of [0, 1, 2]) {
+    assert.deepEqual([...order(index)].sort(), [...PROVIDERS].sort());
+  }
   assert.equal(new Set([order(0)[0], order(1)[0], order(2)[0]]).size, 3);
 });
 
@@ -269,21 +277,28 @@ for (const [name, mutate] of [
       report.samples.find((row) => row.phase === "destroy").domNodes = 1;
     },
   ],
-])
+]) {
   test(`rejects ${name}`, () => {
     const report = complete();
     mutate(report);
     assert.throws(() => assertComplete(report));
   });
+}
 
 test("same-runner comparison uses first-frame, interaction, and settled metrics by phase", () => {
   const baseline = complete();
   const current = structuredClone(baseline);
   for (const row of current.samples) {
-    if (row.provider !== "charts-svg") continue;
-    if (row.phase === "select") row.interactionMs *= 1.2;
-    else if (row.phase === "mount") row.firstFrameMs *= 1.2;
-    else row.settledMs *= 1.2;
+    if (row.provider !== "charts-svg") {
+      continue;
+    }
+    if (row.phase === "select") {
+      row.interactionMs *= 1.2;
+    } else if (row.phase === "mount") {
+      row.firstFrameMs *= 1.2;
+    } else {
+      row.settledMs *= 1.2;
+    }
   }
   const comparison = compare(baseline, current, 15);
   const expected = KINDS.reduce((total, kind) => total + phasesForKind(kind, 16).length, 0);
@@ -311,7 +326,9 @@ test("comparisons refuse environment/protocol/config drift and zero denominators
       report.samples.forEach((row) => {
         row.firstFrameMs = 0;
         row.settledMs = 0;
-        if (row.phase === "select") row.interactionMs = 0;
+        if (row.phase === "select") {
+          row.interactionMs = 0;
+        }
       });
     },
   ]) {

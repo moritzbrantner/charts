@@ -4,6 +4,10 @@ import {
   CHART_VALUE_MODE_DEFINITIONS,
   ChartPanel,
   getChartAxisScaleDefinitions,
+  type ChartAxesTransform,
+  type ChartGapBehavior,
+  type ChartValueMode,
+  type useChartPlaybackDomain,
 } from "@moritzbrantner/charts";
 
 import {
@@ -24,21 +28,15 @@ import {
   playgroundChartOptions,
   playgroundCurveOptions,
 } from "./controls";
-import { ranges } from "./model";
-
-import type {
-  ExampleDataSet,
-  ExampleDataSetId,
-  PlaygroundAnimationMode,
-  PlaygroundChartType,
-  PlaygroundCurve,
+import {
+  ranges,
+  type ExampleDataSet,
+  type ExampleDataSetId,
+  type PlaygroundAnimationMode,
+  type PlaygroundChartType,
+  type PlaygroundCurve,
 } from "./model";
-import type {
-  ChartAxesTransform,
-  ChartGapBehavior,
-  ChartValueMode,
-  useChartPlaybackDomain,
-} from "@moritzbrantner/charts";
+
 import type { Dispatch, SetStateAction } from "react";
 
 type PlaygroundControlPanelProps = {

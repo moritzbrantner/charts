@@ -1,6 +1,13 @@
 import { Label, NativeSelect, Slider, Switch } from "@moritzbrantner/ui";
 
-import { CHART_VALUE_MODE_DEFINITIONS, getChartAxisScaleDefinitions } from "@moritzbrantner/charts";
+import {
+  CHART_VALUE_MODE_DEFINITIONS,
+  getChartAxisScaleDefinitions,
+  type ChartAxisOrientation,
+  type ChartAxisScale,
+  type ChartGapBehavior,
+  type ChartValueMode,
+} from "@moritzbrantner/charts";
 
 import type {
   ChartPageId,
@@ -9,12 +16,6 @@ import type {
   PlaygroundChartType,
   PlaygroundCurve,
 } from "./model";
-import type {
-  ChartAxisOrientation,
-  ChartAxisScale,
-  ChartGapBehavior,
-  ChartValueMode,
-} from "@moritzbrantner/charts";
 import type { ReactNode } from "react";
 
 export function ControlSelect({

@@ -1,4 +1,10 @@
-import { collectDensityMetricKeys, sumDensityMetrics } from "../data-density";
+import {
+  collectDensityMetricKeys,
+  sumDensityMetrics,
+  type BinnedSeries,
+  type BinnedSeriesIndexOptions,
+  type BinnedSeriesQuery,
+} from "../data-density";
 
 import { normalizeGroupKey } from "./layouts";
 import { getChartDensityValue } from "./render-data";
@@ -12,7 +18,6 @@ import {
   normalizeNumericValue,
 } from "./shared";
 
-import type { BinnedSeries, BinnedSeriesIndexOptions, BinnedSeriesQuery } from "../data-density";
 import type {
   ChartDensityBin,
   ChartDensityQuery,

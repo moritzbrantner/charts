@@ -45,6 +45,14 @@ import {
   useChartDragDomain,
   useChartPlaybackDomain,
   useChartWheelDomain,
+  type ChartAxesTransform,
+  type ChartAxisOrientation,
+  type ChartFunnelRow,
+  type ChartGapBehavior,
+  type ChartRange,
+  type ChartValueMode,
+  type ChartWaterfallRow,
+  type createChartDensityIndex,
 } from "@moritzbrantner/charts";
 
 import {
@@ -81,16 +89,6 @@ import type {
   PlaygroundHierarchySelection,
   TelemetryProperties,
 } from "./model";
-import type {
-  ChartAxesTransform,
-  ChartAxisOrientation,
-  ChartFunnelRow,
-  ChartGapBehavior,
-  ChartRange,
-  ChartValueMode,
-  ChartWaterfallRow,
-  createChartDensityIndex,
-} from "@moritzbrantner/charts";
 
 export function ChartPlayground({
   activeRange,

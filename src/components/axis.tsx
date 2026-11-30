@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type JSX, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { usePlotArea } from "recharts";
 
@@ -25,7 +25,6 @@ import type {
   ChartXAxisNavigationMenuProps,
   ChartYAxisRangeMenuProps,
 } from "./types";
-import type { JSX, MouseEvent } from "react";
 
 const CHART_AXIS_SCALE_DEFINITIONS: Array<{
   description: string;

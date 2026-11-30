@@ -31,16 +31,15 @@ import {
 } from "@moritzbrantner/charts";
 
 import { formatCompact, formatCurrency, formatHour, titleCase } from "./data";
-import { playgroundPlans } from "./model";
-
-import type {
-  ExampleDataSet,
-  ExampleDataSetId,
-  PlaygroundBusinessChartType,
-  PlaygroundChartType,
-  PlaygroundCurve,
-  PlaygroundMetricAccessor,
-  TelemetryProperties,
+import {
+  playgroundPlans,
+  type ExampleDataSet,
+  type ExampleDataSetId,
+  type PlaygroundBusinessChartType,
+  type PlaygroundChartType,
+  type PlaygroundCurve,
+  type PlaygroundMetricAccessor,
+  type TelemetryProperties,
 } from "./model";
 
 export type PlaygroundRenderRow = ReturnType<

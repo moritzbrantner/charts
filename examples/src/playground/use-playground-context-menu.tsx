@@ -1,6 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, type Dispatch, type ReactNode, type SetStateAction } from "react";
 
-import { CHART_VALUE_MODE_DEFINITIONS, getChartAxisScaleDefinitions } from "@moritzbrantner/charts";
+import {
+  CHART_VALUE_MODE_DEFINITIONS,
+  getChartAxisScaleDefinitions,
+  type ChartAxesTransform,
+  type ChartValueMode,
+} from "@moritzbrantner/charts";
 
 import {
   chartAxisOrientationOptions,
@@ -13,9 +18,7 @@ import {
 } from "./controls";
 
 import type { PlaygroundChartType } from "./model";
-import type { ChartAxesTransform, ChartValueMode } from "@moritzbrantner/charts";
 import type { MenuActionItem } from "@moritzbrantner/ui";
-import type { Dispatch, ReactNode, SetStateAction } from "react";
 
 type PlaygroundContextMenuOptions = {
   axesTransform: ChartAxesTransform;

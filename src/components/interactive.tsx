@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type JSX,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
 import { usePlotArea } from "recharts";
 
 import { Button, Item, ItemContent, ItemDescription, ItemTitle } from "../internal/ui-primitives";
@@ -26,9 +35,9 @@ import {
   joinClassNames,
   normalizeDomain,
   requestFrame,
+  type ChartDomainMinimapDragState,
 } from "./shared";
 
-import type { ChartDomainMinimapDragState } from "./shared";
 import type {
   ChartAnomalyMarkerListProps,
   ChartDomainMinimapProps,
@@ -38,7 +47,6 @@ import type {
   ChartSampleSparklineProps,
   ChartThresholdMarkerProps,
 } from "./types";
-import type { JSX, MouseEvent, PointerEvent } from "react";
 
 export function ChartSampleSparkline<TProperties = Record<string, unknown>>({
   ariaLabel = "Dense chart sparkline",

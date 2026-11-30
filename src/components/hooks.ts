@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+  type WheelEvent,
+} from "react";
 
 import {
   areDomainsEqual,
@@ -13,9 +22,10 @@ import {
   requestFrame,
   roundToStep,
   toggleChartSeriesId,
+  type ChartDomainDragState,
+  type ChartWheelEvent,
 } from "./shared";
 
-import type { ChartDomainDragState, ChartWheelEvent } from "./shared";
 import type {
   ChartDomainDragSelection,
   UseChartBinCountOptions,
@@ -27,7 +37,6 @@ import type {
   UseChartWheelDomainOptions,
   UseChartWheelDomainResult,
 } from "./types";
-import type { MouseEvent, PointerEvent, WheelEvent } from "react";
 
 export function useChartBinCount<TElement extends Element = HTMLDivElement>(
   options: UseChartBinCountOptions = {},

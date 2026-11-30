@@ -7,7 +7,9 @@ export const INTERACTION_MAX_POINTS = 10_000;
 export const VIEW = { width: 600, height: 600, resized: 480, deviceScaleFactor: 1 };
 
 export function phasesForKind(kind, size = INTERACTION_MAX_POINTS) {
-  if (!KINDS.includes(kind)) throw new Error(`Unknown benchmark kind: ${kind}`);
+  if (!KINDS.includes(kind)) {
+    throw new Error(`Unknown benchmark kind: ${kind}`);
+  }
   integer(size, "size", 8);
   return kind === "scatter" && size <= INTERACTION_MAX_POINTS
     ? PHASES
@@ -58,7 +60,9 @@ export function interactionTarget(data) {
       for (let yOffset = -1; yOffset <= 1 && isolated; yOffset += 1) {
         const bucket = buckets.get(`${cellX + xOffset},${cellY + yOffset}`) ?? [];
         for (const neighborIndex of bucket) {
-          if (neighborIndex === index) continue;
+          if (neighborIndex === index) {
+            continue;
+          }
           const neighbor = positions[neighborIndex];
           const dx = point.x - neighbor.x;
           const dy = point.y - neighbor.y;
@@ -69,7 +73,9 @@ export function interactionTarget(data) {
         }
       }
     }
-    if (isolated) return index;
+    if (isolated) {
+      return index;
+    }
   }
   throw new Error("No provider-independent isolated interaction target");
 }
@@ -107,7 +113,9 @@ export function fixture(size, seed = 20260923, revision = 0) {
 }
 
 export function describe(points) {
-  if (points.length === 0) throw new Error("Empty fixtures are not a rendering workload");
+  if (points.length === 0) {
+    throw new Error("Empty fixtures are not a rendering workload");
+  }
   let min = Infinity;
   let max = -Infinity;
   let hash = 2166136261;
@@ -117,7 +125,9 @@ export function describe(points) {
     if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) {
       throw new Error("Fixture coordinates must be finite");
     }
-    if (index && point.x <= points[index - 1].x) throw new Error("X must be strictly sorted");
+    if (index && point.x <= points[index - 1].x) {
+      throw new Error("X must be strictly sorted");
+    }
     min = Math.min(min, point.y);
     max = Math.max(max, point.y);
     for (const value of [point.x, point.y]) {
@@ -136,7 +146,9 @@ export function describe(points) {
 }
 
 export function assertPoints(actual, expected) {
-  if (actual.length !== expected.length) throw new Error("Provider dropped or added points");
+  if (actual.length !== expected.length) {
+    throw new Error("Provider dropped or added points");
+  }
   for (let index = 0; index < expected.length; index += 1) {
     if (actual[index].x !== expected[index].x || actual[index].y !== expected[index].y) {
       throw new Error(`Provider data mismatch at point ${index}`);
@@ -180,7 +192,9 @@ export function aggregate(report) {
   const groups = new Map();
   for (const row of report.samples) {
     const id = key(row);
-    if (!groups.has(id)) groups.set(id, []);
+    if (!groups.has(id)) {
+      groups.set(id, []);
+    }
     groups.get(id).push(row);
   }
   return [...groups.entries()].map(([id, rows]) => {
@@ -205,11 +219,12 @@ export function aggregate(report) {
 // Fail closed: a faster partial matrix, skipped provider, duplicate trial, or
 // missing update must never become a successful comparison.
 export function assertComplete(report) {
-  if (report.schema !== SCHEMA || report.status !== "complete" || report.failures.length)
+  if (report.schema !== SCHEMA || report.status !== "complete" || report.failures.length) {
     throw new Error("Invalid or failed run");
+  }
   integer(report.config.repeats, "repeats", 1, 100);
   const expected = new Map();
-  for (const kind of KINDS)
+  for (const kind of KINDS) {
     for (const size of report.config.sizes) {
       integer(size, "size", 8);
       const initial = fixture(size, report.config.seed);
@@ -217,7 +232,7 @@ export function assertComplete(report) {
       const windowed = describe(
         replacement.points.slice(Math.floor(size / 4), Math.floor(size / 2)),
       );
-      for (const provider of PROVIDERS)
+      for (const provider of PROVIDERS) {
         for (const phase of phasesForKind(kind, size)) {
           const data =
             phase === "mount" || phase === "select"
@@ -233,14 +248,21 @@ export function assertComplete(report) {
             });
           }
         }
+      }
     }
-  if (!expected.size) throw new Error("Empty matrix");
+  }
+  if (!expected.size) {
+    throw new Error("Empty matrix");
+  }
   for (const row of report.samples) {
     const id = `${key(row)}/${row.trial}`;
     const contract = expected.get(id);
-    if (!expected.delete(id)) throw new Error(`Unexpected or duplicate sample: ${id}`);
-    for (const field of ["apiMs", "firstFrameMs", "settledMs", "prepareMs"])
+    if (!expected.delete(id)) {
+      throw new Error(`Unexpected or duplicate sample: ${id}`);
+    }
+    for (const field of ["apiMs", "firstFrameMs", "settledMs", "prepareMs"]) {
       quantile([row[field]], 0.5);
+    }
     if (row.apiMs > row.firstFrameMs || row.firstFrameMs > row.settledMs) {
       throw new Error(`Invalid timing boundaries: ${id}`);
     }
@@ -259,24 +281,33 @@ export function assertComplete(report) {
     ) {
       throw new Error(`Unexpected interaction evidence: ${id}`);
     }
-    if (!row.checked) throw new Error(`Unchecked sample: ${id}`);
+    if (!row.checked) {
+      throw new Error(`Unchecked sample: ${id}`);
+    }
     if (row.pointCount !== contract.pointCount || row.checksum !== contract.checksum) {
       throw new Error(`Wrong fixture or point count: ${id}`);
     }
-    if (row.phase === "destroy" && row.domNodes !== 0) throw new Error(`Leaked DOM: ${id}`);
+    if (row.phase === "destroy" && row.domNodes !== 0) {
+      throw new Error(`Leaked DOM: ${id}`);
+    }
     if (row.provider === "charts-svg" && row.phase !== "destroy") {
       const budget = row.kind === "sparkline" ? 32 : 2 * row.pointCount + 12;
-      if (!Number.isInteger(row.domNodes) || row.domNodes > budget || row.domNodes < 1)
+      if (!Number.isInteger(row.domNodes) || row.domNodes > budget || row.domNodes < 1) {
         throw new Error(`SVG DOM work budget exceeded: ${id}`);
+      }
     }
   }
-  if (expected.size) throw new Error(`Missing ${expected.size} samples`);
+  if (expected.size) {
+    throw new Error(`Missing ${expected.size} samples`);
+  }
 }
 
 export function compare(baseline, current, percent = 15) {
   assertComplete(baseline);
   assertComplete(current);
-  if (!Number.isFinite(percent) || percent < 0) throw new Error("Invalid regression threshold");
+  if (!Number.isFinite(percent) || percent < 0) {
+    throw new Error("Invalid regression threshold");
+  }
   if (baseline.config.repeats < 5 || current.config.repeats < 5) {
     throw new Error("Comparison requires at least five measured trials (not smoke evidence)");
   }
@@ -290,7 +321,9 @@ export function compare(baseline, current, percent = 15) {
   }
   const before = new Map(aggregate(baseline).map((row) => [row.id, row]));
   return aggregate(current).flatMap((row) => {
-    if (row.provider !== "charts-svg") return [];
+    if (row.provider !== "charts-svg") {
+      return [];
+    }
     const metric =
       row.phase === "select"
         ? "interactionMs"
