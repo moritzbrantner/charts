@@ -1,8 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { ChartPanel } from "@moritzbrantner/charts";
-
-import type { ReactNode } from "react";
 
 export function DeferredExampleMount({
   children,

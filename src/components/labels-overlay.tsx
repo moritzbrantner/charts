@@ -1,13 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, type JSX } from "react";
 import { usePlotArea, useXAxisScale, useYAxisScale } from "recharts";
 
-import { layoutChartLabels } from "../labels";
+import { layoutChartLabels, type ChartLabelAnnotation, type ChartLabelObstacle } from "../labels";
 
 import { isFiniteNumber, renderDefaultChartLabel } from "./shared";
 
-import type { ChartLabelAnnotation, ChartLabelObstacle } from "../labels";
 import type { ChartLabelOverlayProps } from "./types";
-import type { JSX } from "react";
 
 export function ChartLabelOverlay<TPayload = unknown>({
   boundaryPadding,

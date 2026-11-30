@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { createProgressiveChartDensityIndex } from "../density";
-
-import type {
-  ChartDensityIndexOptions,
-  ChartDensityProgressiveStatus,
-  ChartDensityWorkerIndex,
-  ChartSeriesPoint,
-  ProgressiveChartDensityIndex,
+import {
+  createProgressiveChartDensityIndex,
+  type ChartDensityIndexOptions,
+  type ChartDensityProgressiveStatus,
+  type ChartDensityWorkerIndex,
+  type ChartSeriesPoint,
+  type ProgressiveChartDensityIndex,
 } from "../density";
 
 export function useProgressiveChartDensity<TProperties = Record<string, unknown>>(

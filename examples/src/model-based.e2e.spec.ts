@@ -1,15 +1,16 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-import { linePageEventLabels } from "./playground/chart-page-machine";
+import {
+  linePageEventLabels,
+  type LinePageEvent,
+  type LinePageState,
+} from "./playground/chart-page-machine";
 import {
   linePageAllEdgePaths,
   linePagePaths,
   getLinePageCoverage,
+  type LinePagePath,
 } from "./playground/chart-page-paths";
-
-import type { LinePageEvent, LinePageState } from "./playground/chart-page-machine";
-import type { LinePagePath } from "./playground/chart-page-paths";
-import type { Page } from "@playwright/test";
 
 const fullTraversal = process.env.CHARTS_MODEL_FULL === "1";
 const generatedPaths = fullTraversal ? linePageAllEdgePaths : linePagePaths;

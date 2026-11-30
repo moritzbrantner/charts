@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type JSX } from "react";
 
 import {
   ChartEmptyState,
@@ -13,7 +13,6 @@ import {
 } from "./shared";
 
 import type { ChartWaterfallSvgProps } from "./types";
-import type { JSX } from "react";
 
 export function ChartWaterfallSvg({
   ariaLabel = "Chart waterfall",
