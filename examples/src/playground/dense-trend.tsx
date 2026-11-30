@@ -165,10 +165,16 @@ export function DenseTrendExample({
           onDomainChange(createPaddedBinDomain(sample, fullDomain));
           break;
         case "copy-range":
-          void copyText(formatSampleRange(sample));
+          copyText(formatSampleRange(sample)).catch((error: unknown) => {
+            console.error(error);
+          });
           break;
         case "copy-summary":
-          void copyText(formatSampleSummary(sample, valueMode, definition.axisLabel));
+          copyText(formatSampleSummary(sample, valueMode, definition.axisLabel)).catch(
+            (error: unknown) => {
+              console.error(error);
+            },
+          );
           break;
       }
     },

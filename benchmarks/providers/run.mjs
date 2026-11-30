@@ -153,11 +153,14 @@ async function run() {
     );
   }
   const smoke = args.includes("--smoke");
+  let defaultSizes = "1000,10000";
+  if (smoke) {
+    defaultSizes = "256";
+  } else if (args.includes("--full")) {
+    defaultSizes = "1000,10000,100000";
+  }
   const config = {
-    sizes: option(
-      "sizes",
-      smoke ? "256" : args.includes("--full") ? "1000,10000,100000" : "1000,10000",
-    )
+    sizes: option("sizes", defaultSizes)
       .split(",")
       .map((size) => integer(size, "size", 8)),
     repeats: integer(option("samples", smoke ? 1 : 7), "samples", 1, 100),

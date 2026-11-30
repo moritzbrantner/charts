@@ -1,5 +1,5 @@
 import { Badge, ContextActionMenu } from "@moritzbrantner/ui";
-import { useCallback, useMemo, useState } from "react";
+import { type JSX, useCallback, useMemo, useState } from "react";
 
 import {
   ChartCirclePackSvg,
@@ -511,6 +511,179 @@ export function ChartPlayground({
     selectedHierarchyNode,
     selectedWaterfallRow,
   });
+  let chartBody: JSX.Element;
+
+  if (chartType === "scatter" || chartType === "bubble") {
+    chartBody = (
+      <ChartScatterSvg
+        series={scatter}
+        xDomain={effectiveDomain}
+        formatValue={formatCompact}
+        ariaLabel={chartType === "bubble" ? "Bubble chart" : "Scatter plot"}
+      />
+    );
+  } else if (chartType === "waterfall") {
+    chartBody = (
+      <ChartWaterfallSvg
+        data={waterfallData}
+        formatValue={businessMetric.formatValue}
+        onDatumSelect={setSelectedWaterfallRow}
+      />
+    );
+  } else if (chartType === "funnel") {
+    chartBody = (
+      <ChartFunnelSvg
+        data={funnelData}
+        formatValue={formatCompact}
+        onDatumSelect={setSelectedFunnelRow}
+      />
+    );
+  } else if (chartType === "treemap") {
+    chartBody = (
+      <ChartTreemapSvg
+        data={treemapData}
+        focusedNodeId={treemapFocusId}
+        formatValue={businessMetric.formatValue}
+        onFocusedNodeChange={setTreemapFocusId}
+        onNodeSelect={setSelectedHierarchyNode}
+        zoomable
+      />
+    );
+  } else if (chartType === "sunburst") {
+    chartBody = (
+      <ChartSunburstSvg
+        data={sunburstData}
+        formatValue={businessMetric.formatValue}
+        onNodeSelect={setSelectedHierarchyNode}
+      />
+    );
+  } else if (chartType === "icicle") {
+    chartBody = (
+      <ChartIcicleSvg
+        data={icicleData}
+        formatValue={businessMetric.formatValue}
+        onNodeSelect={setSelectedHierarchyNode}
+      />
+    );
+  } else if (chartType === "flame-graph") {
+    chartBody = (
+      <ChartFlameGraphSvg
+        data={flameGraphData}
+        formatValue={businessMetric.formatValue}
+        onNodeSelect={setSelectedHierarchyNode}
+      />
+    );
+  } else if (chartType === "circle-pack") {
+    chartBody = (
+      <ChartCirclePackSvg
+        data={circlePackData}
+        formatValue={businessMetric.formatValue}
+        onNodeSelect={setSelectedHierarchyNode}
+      />
+    );
+  } else if (chartType === "tree") {
+    chartBody = (
+      <ChartTreeSvg
+        data={treeData}
+        formatValue={businessMetric.formatValue}
+        onNodeSelect={setSelectedHierarchyNode}
+      />
+    );
+  } else if (chartType === "radial-tree") {
+    chartBody = (
+      <ChartRadialTreeSvg
+        data={radialTreeData}
+        formatValue={businessMetric.formatValue}
+        onNodeSelect={setSelectedHierarchyNode}
+      />
+    );
+  } else if (chartType === "indented-tree") {
+    chartBody = (
+      <ChartIndentedTreeSvg
+        data={indentedTreeData}
+        formatValue={businessMetric.formatValue}
+        onNodeSelect={setSelectedHierarchyNode}
+      />
+    );
+  } else if (chartType === "calendar-heatmap") {
+    chartBody = (
+      <ChartCalendarHeatmapSvg
+        data={calendarHeatmap}
+        formatValue={(day) => (day.value === null ? "n/a" : formatCompact(day.value))}
+      />
+    );
+  } else if (chartType === "ridgeline") {
+    chartBody = <ChartRidgelineSvg data={ridgeline} formatValue={formatCompact} />;
+  } else if (chartType === "heatmap") {
+    chartBody = (
+      <ChartHeatmapGrid
+        cells={heatmap.cells}
+        formatX={formatHour}
+        formatY={formatCompact}
+        formatValue={(cell) => `${formatCompact(cell.pointCount)} points`}
+      />
+    );
+  } else if (chartType === "candle") {
+    chartBody = (
+      <PlaygroundCandlestickChart
+        domain={effectiveDomain}
+        labels={labels}
+        samples={series.samples}
+        selectedSampleIndex={selectedSampleIndex}
+        showGrid={showGrid}
+        showLabels={activeShowLabels}
+        showThreshold={activeShowThreshold}
+        threshold={threshold}
+        visibleSeriesIds={visibleSeriesIds}
+        onSampleSelect={(interaction) => setSelectedSampleIndex(interaction.sample.index)}
+      />
+    );
+  } else {
+    chartBody = (
+      <ChartContainer
+        className={`w-full ${chartType === "histogram" ? "h-80" : "h-[28rem]"}`}
+        config={chartType === "stacked" ? groupedConfig : config}
+      >
+        {renderPlaygroundChart({
+          animationProps,
+          axesTransform,
+          barRadius,
+          chartType,
+          curve,
+          domain: effectiveDomain,
+          fillOpacity,
+          fullDomain,
+          gapBehavior,
+          histogramRows,
+          labels,
+          onSampleSelect: (interaction) => setSelectedSampleIndex(interaction.sample.index),
+          rows: renderRows,
+          samples: series.samples,
+          selectedSampleIndex,
+          showGrid,
+          showThreshold: activeShowThreshold,
+          strokeWidth,
+          threshold,
+          valueMode,
+          visibleSeriesIds,
+          grouped,
+          groupedRows,
+          hiddenLegendIds,
+          legendItems,
+          orientation: axisOrientation,
+          onAxesTransformChange: setAxesTransform,
+          onDomainChange: handleInteractiveDomainChange,
+          onHiddenLegendIdsChange: setHiddenLegendIds,
+          timeAxisStatus,
+          valueAxisDomain,
+          valueAxisStatus,
+          verticalXDomain,
+          yAxisDataDomain,
+        })!}
+      </ChartContainer>
+    );
+  }
+
   const chartCanvas = (
     <ContextActionMenu
       contentProps={{ "aria-label": "Chart options menu" }}
@@ -549,146 +722,7 @@ export function ChartPlayground({
           chartCapabilities.directDomainInteraction ? handlePreviewDomainPointerUp : undefined
         }
       >
-        {chartType === "scatter" || chartType === "bubble" ? (
-          <ChartScatterSvg
-            series={scatter}
-            xDomain={effectiveDomain}
-            formatValue={formatCompact}
-            ariaLabel={chartType === "bubble" ? "Bubble chart" : "Scatter plot"}
-          />
-        ) : chartType === "waterfall" ? (
-          <ChartWaterfallSvg
-            data={waterfallData}
-            formatValue={businessMetric.formatValue}
-            onDatumSelect={setSelectedWaterfallRow}
-          />
-        ) : chartType === "funnel" ? (
-          <ChartFunnelSvg
-            data={funnelData}
-            formatValue={formatCompact}
-            onDatumSelect={setSelectedFunnelRow}
-          />
-        ) : chartType === "treemap" ? (
-          <ChartTreemapSvg
-            data={treemapData}
-            focusedNodeId={treemapFocusId}
-            formatValue={businessMetric.formatValue}
-            onFocusedNodeChange={setTreemapFocusId}
-            onNodeSelect={setSelectedHierarchyNode}
-            zoomable
-          />
-        ) : chartType === "sunburst" ? (
-          <ChartSunburstSvg
-            data={sunburstData}
-            formatValue={businessMetric.formatValue}
-            onNodeSelect={setSelectedHierarchyNode}
-          />
-        ) : chartType === "icicle" ? (
-          <ChartIcicleSvg
-            data={icicleData}
-            formatValue={businessMetric.formatValue}
-            onNodeSelect={setSelectedHierarchyNode}
-          />
-        ) : chartType === "flame-graph" ? (
-          <ChartFlameGraphSvg
-            data={flameGraphData}
-            formatValue={businessMetric.formatValue}
-            onNodeSelect={setSelectedHierarchyNode}
-          />
-        ) : chartType === "circle-pack" ? (
-          <ChartCirclePackSvg
-            data={circlePackData}
-            formatValue={businessMetric.formatValue}
-            onNodeSelect={setSelectedHierarchyNode}
-          />
-        ) : chartType === "tree" ? (
-          <ChartTreeSvg
-            data={treeData}
-            formatValue={businessMetric.formatValue}
-            onNodeSelect={setSelectedHierarchyNode}
-          />
-        ) : chartType === "radial-tree" ? (
-          <ChartRadialTreeSvg
-            data={radialTreeData}
-            formatValue={businessMetric.formatValue}
-            onNodeSelect={setSelectedHierarchyNode}
-          />
-        ) : chartType === "indented-tree" ? (
-          <ChartIndentedTreeSvg
-            data={indentedTreeData}
-            formatValue={businessMetric.formatValue}
-            onNodeSelect={setSelectedHierarchyNode}
-          />
-        ) : chartType === "calendar-heatmap" ? (
-          <ChartCalendarHeatmapSvg
-            data={calendarHeatmap}
-            formatValue={(day) => (day.value === null ? "n/a" : formatCompact(day.value))}
-          />
-        ) : chartType === "ridgeline" ? (
-          <ChartRidgelineSvg data={ridgeline} formatValue={formatCompact} />
-        ) : chartType === "heatmap" ? (
-          <ChartHeatmapGrid
-            cells={heatmap.cells}
-            formatX={formatHour}
-            formatY={formatCompact}
-            formatValue={(cell) => `${formatCompact(cell.pointCount)} points`}
-          />
-        ) : chartType === "candle" ? (
-          <PlaygroundCandlestickChart
-            domain={effectiveDomain}
-            labels={labels}
-            samples={series.samples}
-            selectedSampleIndex={selectedSampleIndex}
-            showGrid={showGrid}
-            showLabels={activeShowLabels}
-            showThreshold={activeShowThreshold}
-            threshold={threshold}
-            visibleSeriesIds={visibleSeriesIds}
-            onSampleSelect={(interaction) => setSelectedSampleIndex(interaction.sample.index)}
-          />
-        ) : (
-          <ChartContainer
-            className={`w-full ${chartType === "histogram" ? "h-80" : "h-[28rem]"}`}
-            config={chartType === "stacked" ? groupedConfig : config}
-          >
-            {renderPlaygroundChart({
-              animationProps,
-              axesTransform,
-              barRadius,
-              chartType,
-              curve,
-              domain: effectiveDomain,
-              fillOpacity,
-              fullDomain,
-              gapBehavior,
-              histogramRows,
-              labels,
-              onSampleSelect: (interaction) => setSelectedSampleIndex(interaction.sample.index),
-              rows: renderRows,
-              samples: series.samples,
-              selectedSampleIndex,
-              showGrid,
-              showThreshold: activeShowThreshold,
-              strokeWidth,
-              threshold,
-              valueMode,
-              visibleSeriesIds,
-              grouped,
-              groupedRows,
-              hiddenLegendIds,
-              legendItems,
-              orientation: axisOrientation,
-              onAxesTransformChange: setAxesTransform,
-              onDomainChange: handleInteractiveDomainChange,
-              onHiddenLegendIdsChange: setHiddenLegendIds,
-              timeAxisStatus,
-              valueAxisDomain,
-              valueAxisStatus,
-              verticalXDomain,
-              yAxisDataDomain,
-            })!}
-          </ChartContainer>
-        )}
+        {chartBody}
         {chartCapabilities.directDomainInteraction && previewDomainSelection ? (
           <div
             data-chart-domain-selection=""

@@ -42,16 +42,20 @@ export function ChartCalendarHeatmapSvg<TProperties = Record<string, unknown>>({
   const cellWidth = plotWidth / weekCount;
   const cellHeight = plotHeight / 7;
   const values = days.map((day) => day.value).filter((value): value is number => value !== null);
-  const minValue = Array.isArray(data)
-    ? values.length > 0
-      ? Math.min(...values)
-      : null
-    : data.summary.minValue;
-  const maxValue = Array.isArray(data)
-    ? values.length > 0
-      ? Math.max(...values)
-      : null
-    : data.summary.maxValue;
+  let minValue: number | null;
+  let maxValue: number | null;
+
+  if (!Array.isArray(data)) {
+    minValue = data.summary.minValue;
+    maxValue = data.summary.maxValue;
+  } else if (values.length > 0) {
+    minValue = Math.min(...values);
+    maxValue = Math.max(...values);
+  } else {
+    minValue = null;
+    maxValue = null;
+  }
+
   const valueSpan = maxValue !== null && minValue !== null ? Math.max(1, maxValue - minValue) : 1;
   const resolvedLegend =
     legend === undefined

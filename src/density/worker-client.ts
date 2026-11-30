@@ -75,7 +75,8 @@ export function createChartDensityWorkerIndex<TProperties = Record<string, unkno
       return Promise.reject(new Error("Chart density worker has been terminated"));
     }
 
-    const requestId = (nextRequestId += 1);
+    nextRequestId += 1;
+    const requestId = nextRequestId;
     const promise = new Promise<TResult>((resolve, reject) => {
       pending.set(requestId, {
         reject,

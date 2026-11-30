@@ -96,6 +96,34 @@ export function ChartValueModeSelector({
   );
 }
 
+function getBackendStateLabel(status: ChartBackendStatusProps["status"]): string {
+  if (status.wasmReady) {
+    return "ready";
+  }
+
+  if (status.isWarming) {
+    return "warming";
+  }
+
+  if (status.wasmError) {
+    return "fallback";
+  }
+
+  return "scheduled";
+}
+
+function getBackendDefaultProgress(status: ChartBackendStatusProps["status"]): number {
+  if (status.wasmReady) {
+    return 100;
+  }
+
+  if (status.isWarming) {
+    return 62;
+  }
+
+  return 22;
+}
+
 export function ChartBackendStatus({
   className,
   formatError = formatUnknownError,
@@ -104,14 +132,8 @@ export function ChartBackendStatus({
   status,
   warmLabel = "Warm WASM now",
 }: ChartBackendStatusProps): JSX.Element {
-  const stateLabel = status.wasmReady
-    ? "ready"
-    : status.isWarming
-      ? "warming"
-      : status.wasmError
-        ? "fallback"
-        : "scheduled";
-  const progressValue = progress ?? (status.wasmReady ? 100 : status.isWarming ? 62 : 22);
+  const stateLabel = getBackendStateLabel(status);
+  const progressValue = progress ?? getBackendDefaultProgress(status);
   const warmDisabled = status.isWarming || status.wasmReady;
 
   return (

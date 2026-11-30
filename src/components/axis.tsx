@@ -257,6 +257,14 @@ export function ChartXAxisNavigationMenu({
   );
 }
 
+function getChartAxisTransformMenuTitle(showScale: boolean, axis: "x" | "y"): string {
+  if (!showScale) {
+    return "Y-axis range";
+  }
+
+  return axis === "y" ? "Y-axis transform" : "X-axis transform";
+}
+
 function ChartAxisTransformMenuContent({
   "aria-label": ariaLabel,
   axis,
@@ -293,11 +301,7 @@ function ChartAxisTransformMenuContent({
   });
   const resolvedAriaLabel =
     ariaLabel ?? (axis === "y" ? "Y-axis transform menu" : "X-axis transform menu");
-  const title = showScale
-    ? axis === "y"
-      ? "Y-axis transform"
-      : "X-axis transform"
-    : "Y-axis range";
+  const title = getChartAxisTransformMenuTitle(showScale, axis);
   const scaleDefinitions = getChartAxisScaleDefinitions();
 
   const resetInputs = useCallback(() => {

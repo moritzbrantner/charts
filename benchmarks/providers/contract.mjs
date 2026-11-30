@@ -234,12 +234,12 @@ export function assertComplete(report) {
       );
       for (const provider of PROVIDERS) {
         for (const phase of phasesForKind(kind, size)) {
-          const data =
-            phase === "mount" || phase === "select"
-              ? initial
-              : phase === "replace"
-                ? replacement
-                : windowed;
+          let data = windowed;
+          if (phase === "mount" || phase === "select") {
+            data = initial;
+          } else if (phase === "replace") {
+            data = replacement;
+          }
           for (let trial = 0; trial < report.config.repeats; trial += 1) {
             expected.set(`${key({ kind, size, provider, phase })}/${trial}`, {
               pointCount: phase === "destroy" ? 0 : data.points.length,
@@ -324,12 +324,12 @@ export function compare(baseline, current, percent = 15) {
     if (row.provider !== "charts-svg") {
       return [];
     }
-    const metric =
-      row.phase === "select"
-        ? "interactionMs"
-        : row.phase === "mount"
-          ? "firstFrameMs"
-          : "settledMs";
+    let metric = "settledMs";
+    if (row.phase === "select") {
+      metric = "interactionMs";
+    } else if (row.phase === "mount") {
+      metric = "firstFrameMs";
+    }
     const currentMetric = row[metric]?.median;
     const previousMetric = before.get(row.id)?.[metric]?.median;
     if (
