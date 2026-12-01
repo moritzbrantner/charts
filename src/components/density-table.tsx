@@ -1,6 +1,5 @@
-import * as React from "react";
-
 import type { ChartDensitySample } from "../density";
+import type * as React from "react";
 
 export type ChartDensityTableProps<TProperties = Record<string, unknown>> = Omit<
   React.ComponentProps<"table">,
