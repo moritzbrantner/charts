@@ -68,7 +68,7 @@
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "17.14.0",
     "jsdom": "26.1.0",
-    "oxlint": "1.95.0",
+    "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",
     "prettier": "3.10.1",
     "publint": "0.3.25",
