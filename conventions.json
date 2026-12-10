@@ -11,6 +11,7 @@
     "tooling",
     "typescript",
     "vite",
-    "vitest"
+    "vitest",
+    "moritzbrantner-ui"
   ]
 }

@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type JSX } from "react";
 
 import {
   ChartEmptyState,
@@ -12,7 +12,6 @@ import {
 } from "./shared";
 
 import type { ChartRidgelineSvgProps } from "./types";
-import type { JSX } from "react";
 
 export function ChartRidgelineSvg<TProperties = Record<string, unknown>>({
   ariaLabel = "Chart ridgeline",

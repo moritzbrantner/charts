@@ -1,6 +1,5 @@
-import { formatNumber } from "./model";
+import { formatNumber, type ExampleDataSet, type TelemetryProperties } from "./model";
 
-import type { ExampleDataSet, TelemetryProperties } from "./model";
 import type { ChartSeriesPoint } from "@moritzbrantner/charts";
 
 export function createExampleDataSets(): ExampleDataSet[] {

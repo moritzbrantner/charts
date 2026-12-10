@@ -62,7 +62,7 @@ heatmap mapping is slower. Treat `fail` comparison rows as regressions; treat
 ## Code organization
 
 Keep tests and stories colocated with the source they exercise. Unit tests should
-sit next to the module or component under test as `*.test.ts` or `*.test.tsx`;
+sit next to the module or component under test as `*.unit.test.ts` or `*.unit.test.tsx` (VITEST-001: the filename names the execution kind);
 Playwright coverage should live under the app or package source area it verifies
 as `*.e2e.spec.ts`, `*.visual.spec.ts`, or `*.storybook.spec.ts`; stories should
 live next to the component family they document as `*.stories.tsx`.

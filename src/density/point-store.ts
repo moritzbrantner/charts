@@ -1,4 +1,10 @@
-import { collectDensityMetricKeys, sumDensityMetrics } from "../data-density";
+import {
+  collectDensityMetricKeys,
+  sumDensityMetrics,
+  type BinnedSeries,
+  type BinnedSeriesIndexOptions,
+  type BinnedSeriesQuery,
+} from "../data-density";
 
 import { normalizeGroupKey } from "./layouts";
 import { getChartDensityValue } from "./render-data";
@@ -12,7 +18,6 @@ import {
   normalizeNumericValue,
 } from "./shared";
 
-import type { BinnedSeries, BinnedSeriesIndexOptions, BinnedSeriesQuery } from "../data-density";
 import type {
   ChartDensityBin,
   ChartDensityQuery,
@@ -160,14 +165,15 @@ export function createRangeAggregateBin<TProperties>(
     xDomain[1] <= xDomain[0] && index > 0
       ? 0
       : lowerBoundChartPointByX(store.points, xDomain[1] <= xDomain[0] ? xDomain[0] : x0);
-  const endIndex =
-    xDomain[1] <= xDomain[0]
-      ? index === 0
-        ? upperBoundChartPointByX(store.points, xDomain[0])
-        : 0
-      : index === binCount - 1
-        ? upperBoundChartPointByX(store.points, x1)
-        : lowerBoundChartPointByX(store.points, x1);
+  let endIndex: number;
+
+  if (xDomain[1] <= xDomain[0]) {
+    endIndex = index === 0 ? upperBoundChartPointByX(store.points, xDomain[0]) : 0;
+  } else if (index === binCount - 1) {
+    endIndex = upperBoundChartPointByX(store.points, x1);
+  } else {
+    endIndex = lowerBoundChartPointByX(store.points, x1);
+  }
   const pointCount = Math.max(0, endIndex - startIndex);
   const metrics = createZeroMetricRecord(store.metricKeys);
 

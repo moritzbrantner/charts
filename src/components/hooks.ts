@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+  type WheelEvent,
+} from "react";
 
 import {
   areDomainsEqual,
@@ -13,9 +22,10 @@ import {
   requestFrame,
   roundToStep,
   toggleChartSeriesId,
+  type ChartDomainDragState,
+  type ChartWheelEvent,
 } from "./shared";
 
-import type { ChartDomainDragState, ChartWheelEvent } from "./shared";
 import type {
   ChartDomainDragSelection,
   UseChartBinCountOptions,
@@ -27,7 +37,6 @@ import type {
   UseChartWheelDomainOptions,
   UseChartWheelDomainResult,
 } from "./types";
-import type { MouseEvent, PointerEvent, WheelEvent } from "react";
 
 export function useChartBinCount<TElement extends Element = HTMLDivElement>(
   options: UseChartBinCountOptions = {},
@@ -456,13 +465,7 @@ export function useChartWheelDomain<TElement extends Element = HTMLElement>({
         return;
       }
 
-      const primaryDelta = isZoomGesture
-        ? Math.abs(event.deltaX) > Math.abs(event.deltaY)
-          ? event.deltaX
-          : event.deltaY
-        : event.shiftKey && event.deltaX === 0
-          ? event.deltaY
-          : event.deltaX;
+      const primaryDelta = getWheelPrimaryDelta(event, isZoomGesture);
 
       if (primaryDelta === 0) {
         return;
@@ -472,12 +475,7 @@ export function useChartWheelDomain<TElement extends Element = HTMLElement>({
 
       const bounds = currentTarget.getBoundingClientRect();
       const width = Math.max(1, bounds.width);
-      const pixelDelta =
-        event.deltaMode === 1
-          ? primaryDelta * 16
-          : event.deltaMode === 2
-            ? primaryDelta * width
-            : primaryDelta;
+      const pixelDelta = getWheelPixelDelta(event, primaryDelta, width);
 
       if (isZoomGesture) {
         const resolvedMinSpan = Math.min(
@@ -618,4 +616,24 @@ export function useChartSeriesVisibility({
     toggle,
     visibleIds,
   };
+}
+
+function getWheelPrimaryDelta(event: ChartWheelEvent, isZoomGesture: boolean): number {
+  if (isZoomGesture) {
+    return Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+  }
+
+  return event.shiftKey && event.deltaX === 0 ? event.deltaY : event.deltaX;
+}
+
+function getWheelPixelDelta(event: ChartWheelEvent, primaryDelta: number, width: number): number {
+  if (event.deltaMode === 1) {
+    return primaryDelta * 16;
+  }
+
+  if (event.deltaMode === 2) {
+    return primaryDelta * width;
+  }
+
+  return primaryDelta;
 }

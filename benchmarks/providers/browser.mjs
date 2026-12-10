@@ -21,7 +21,9 @@ const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 const close = (actual, expected) => Math.abs(actual - expected) < 0.02;
 
 function recordInteraction(index) {
-  if (!state.interaction) return;
+  if (!state.interaction) {
+    return;
+  }
   state.interaction.count += 1;
   state.interaction.index = index;
   state.interaction.callbackAt ??= performance.now();
@@ -82,7 +84,9 @@ function chartJsOptions(data) {
       axis: "xy",
     },
     onClick: (_event, elements) => {
-      if (state.kind === "scatter" && elements[0]) recordInteraction(elements[0].index);
+      if (state.kind === "scatter" && elements[0]) {
+        recordInteraction(elements[0].index);
+      }
     },
     plugins: {
       legend: { display: false },
@@ -140,7 +144,9 @@ function echartsOptions(data, prepared) {
 
 function render(data, prepared, mount) {
   if (state.provider === "charts-svg") {
-    if (mount) state.chart = createRoot(host);
+    if (mount) {
+      state.chart = createRoot(host);
+    }
     renderSvg(data, prepared);
   } else if (state.provider === "chartjs") {
     if (mount) {
@@ -193,7 +199,9 @@ function selectionTarget(data) {
   const point = data.points[index];
   if (state.provider === "charts-svg") {
     const element = host.querySelectorAll("circle")[index];
-    if (!element) throw new Error("Missing SVG interaction target");
+    if (!element) {
+      throw new Error("Missing SVG interaction target");
+    }
     const bounds = element.getBoundingClientRect();
     return {
       element,
@@ -275,7 +283,9 @@ function armSelection(target) {
 
 function checkSvg(data) {
   const svg = host.querySelector("svg");
-  if (!svg) throw new Error("SVG was not mounted");
+  if (!svg) {
+    throw new Error("SVG was not mounted");
+  }
   const bounds = svg.getBoundingClientRect();
   if (!close(bounds.width, state.width) || !close(bounds.height, state.height)) {
     throw new Error("Incorrect SVG dimensions");
@@ -283,7 +293,9 @@ function checkSvg(data) {
   let rendered;
   if (state.kind === "scatter") {
     const circles = [...svg.querySelectorAll("circle")];
-    if (circles.length !== data.points.length) throw new Error("Incorrect rendered circle count");
+    if (circles.length !== data.points.length) {
+      throw new Error("Incorrect rendered circle count");
+    }
     rendered = circles
       .map((circle, index) => {
         const point = data.points[index];
@@ -305,8 +317,9 @@ function checkSvg(data) {
       .join(" ");
   } else {
     const line = svg.querySelector('polyline[stroke="var(--primary)"]');
-    if (!line || line.points.numberOfItems !== data.points.length)
+    if (!line || line.points.numberOfItems !== data.points.length) {
       throw new Error("Incorrect polyline size");
+    }
     for (let index = 0; index < data.points.length; index += 1) {
       const point = data.points[index];
       const renderedPoint = line.points.getItem(index);
@@ -314,8 +327,9 @@ function checkSvg(data) {
         ((point.x - data.xDomain[0]) / Math.max(1, data.xDomain[1] - data.xDomain[0])) * 100;
       const y =
         92 - ((point.y - data.yDomain[0]) / Math.max(1, data.yDomain[1] - data.yDomain[0])) * 84;
-      if (!close(renderedPoint.x, x) || !close(renderedPoint.y, y))
+      if (!close(renderedPoint.x, x) || !close(renderedPoint.y, y)) {
         throw new Error(`Stale sparkline geometry at ${index}`);
+      }
     }
     rendered = line.getAttribute("points");
   }
@@ -326,8 +340,9 @@ function checkCanvas(data) {
   if (state.provider === "chartjs") {
     assertPoints(state.chart.data.datasets[0].data, data.points);
     const elements = state.chart.getDatasetMeta(0).data;
-    if (elements.length !== data.points.length)
+    if (elements.length !== data.points.length) {
       throw new Error("Incorrect Chart.js rendered element count");
+    }
     for (let index = 0; index < elements.length; index += 1) {
       const element = elements[index];
       const point = data.points[index];
@@ -352,16 +367,18 @@ function checkCanvas(data) {
   let colored = 0;
   let hash = 2166136261;
   for (const canvas of host.querySelectorAll("canvas")) {
-    if (canvas.width !== state.width || canvas.height !== state.height)
+    if (canvas.width !== state.width || canvas.height !== state.height) {
       throw new Error("Incorrect canvas dimensions");
+    }
     const pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
     for (let index = 0; index < pixels.length; index += 4) {
       if (
         pixels[index + 3] &&
         pixels[index + 2] > pixels[index] + 30 &&
         pixels[index + 2] > pixels[index + 1] + 30
-      )
+      ) {
         colored += 1;
+      }
       hash =
         Math.imul(
           hash ^
@@ -373,14 +390,17 @@ function checkCanvas(data) {
         ) >>> 0;
     }
   }
-  if (colored < 20) throw new Error("Canvas has no visible data marks");
+  if (colored < 20) {
+    throw new Error("Canvas has no visible data marks");
+  }
   return String(hash);
 }
 
 globalThis.providerBench = {
   setup(provider, kind, size, seed) {
-    if (!PROVIDERS.includes(provider) || !KINDS.includes(kind))
+    if (!PROVIDERS.includes(provider) || !KINDS.includes(kind)) {
       throw new Error("Unknown provider or scenario");
+    }
     const initial = fixture(size, seed);
     const replacement = fixture(size, seed, 1);
     const windowed = describe(replacement.points.slice(Math.floor(size / 4), Math.floor(size / 2)));
@@ -415,7 +435,9 @@ globalThis.providerBench = {
   async endSelect() {
     const data = state.initial;
     const interaction = state.interaction;
-    if (!interaction) throw new Error("Selection was not armed");
+    if (!interaction) {
+      throw new Error("Selection was not armed");
+    }
     await interaction.settled;
     if (
       interaction.startedAt === null ||
@@ -451,14 +473,22 @@ globalThis.providerBench = {
     };
   },
   async step(phase) {
-    if (phase === "select") throw new Error("Selection requires real browser input");
+    if (phase === "select") {
+      throw new Error("Selection requires real browser input");
+    }
     if (phase !== phasesForKind(state.kind, state.initial.points.length)[state.phase++]) {
       throw new Error("Unexpected phase order");
     }
     state.renderCalls = 0;
     state.interaction = null;
-    const data =
-      phase === "mount" ? state.initial : phase === "replace" ? state.replacement : state.windowed;
+    let data;
+    if (phase === "mount") {
+      data = state.initial;
+    } else if (phase === "replace") {
+      data = state.replacement;
+    } else {
+      data = state.windowed;
+    }
     const beforePrepare = performance.now();
     const prepared = ["mount", "replace", "window"].includes(phase)
       ? prepare(data)
@@ -473,19 +503,30 @@ globalThis.providerBench = {
       if (state.provider === "charts-svg") {
         // The sparkline's fixed viewBox scales through CSS, without new props.
         // Only the scatter needs new pixel-space geometry for width/height.
-        if (state.kind === "scatter") renderSvg(data, prepared);
-      } else if (state.provider === "chartjs") state.chart.resize(state.width, state.height);
-      else {
+        if (state.kind === "scatter") {
+          renderSvg(data, prepared);
+        }
+      } else if (state.provider === "chartjs") {
+        state.chart.resize(state.width, state.height);
+      } else {
         state.chart.resize({ width: state.width, height: state.height });
         state.chart.getZr().flush();
       }
     } else if (phase === "destroy") {
-      if (state.provider === "charts-svg") flushSync(() => state.chart.unmount());
-      else if (state.provider === "chartjs") state.chart.destroy();
-      else state.chart.dispose();
+      if (state.provider === "charts-svg") {
+        flushSync(() => state.chart.unmount());
+      } else if (state.provider === "chartjs") {
+        state.chart.destroy();
+      } else {
+        state.chart.dispose();
+      }
       // Chart.js deliberately leaves ownership of its canvas with the caller.
-      if (state.provider === "chartjs") host.replaceChildren();
-    } else render(data, prepared, phase === "mount");
+      if (state.provider === "chartjs") {
+        host.replaceChildren();
+      }
+    } else {
+      render(data, prepared, phase === "mount");
+    }
     const apiMs = performance.now() - started;
     await frame();
     const firstFrameMs = performance.now() - started;
@@ -495,11 +536,15 @@ globalThis.providerBench = {
     if (state.provider === "charts-svg") {
       const expectedCalls =
         phase === "destroy" || (phase === "resize" && state.kind === "sparkline") ? 0 : 1;
-      if (state.renderCalls !== expectedCalls) throw new Error("Unexpected SVG render work");
+      if (state.renderCalls !== expectedCalls) {
+        throw new Error("Unexpected SVG render work");
+      }
     }
     let fingerprint = "destroyed";
     if (phase === "destroy") {
-      if (host.childElementCount) throw new Error("Provider did not clean up its DOM");
+      if (host.childElementCount) {
+        throw new Error("Provider did not clean up its DOM");
+      }
     } else {
       fingerprint = state.provider === "charts-svg" ? checkSvg(data) : checkCanvas(data);
       if (["replace", "window"].includes(phase) && fingerprint === state.fingerprint) {

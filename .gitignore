@@ -1,7 +1,7 @@
 node_modules/
 dist/
 dist-examples/
-docs/
+/docs/
 .turbo/
 temp/
 .env
