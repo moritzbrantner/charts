@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type JSX } from "react";
 
 import {
   createChartSvgTicks,
@@ -10,7 +10,6 @@ import {
 } from "./shared";
 
 import type { ChartBoxPlotSvgProps } from "./types";
-import type { JSX } from "react";
 
 export function ChartBoxPlotSvg<TProperties = Record<string, unknown>>({
   ariaLabel = "Chart box plot",

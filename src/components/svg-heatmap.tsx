@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type JSX } from "react";
 
 import {
   createChartSvgTicks,
@@ -10,7 +10,6 @@ import {
 } from "./shared";
 
 import type { ChartHeatmapGridProps } from "./types";
-import type { JSX } from "react";
 
 export function ChartHeatmapGrid<TProperties = Record<string, unknown>>({
   ariaLabel = "Chart heatmap",

@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type JSX,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
 import { usePlotArea } from "recharts";
 
 import { Button, Item, ItemContent, ItemDescription, ItemTitle } from "../internal/ui-primitives";
@@ -26,9 +35,9 @@ import {
   joinClassNames,
   normalizeDomain,
   requestFrame,
+  type ChartDomainMinimapDragState,
 } from "./shared";
 
-import type { ChartDomainMinimapDragState } from "./shared";
 import type {
   ChartAnomalyMarkerListProps,
   ChartDomainMinimapProps,
@@ -38,7 +47,6 @@ import type {
   ChartSampleSparklineProps,
   ChartThresholdMarkerProps,
 } from "./types";
-import type { JSX, MouseEvent, PointerEvent } from "react";
 
 export function ChartSampleSparkline<TProperties = Record<string, unknown>>({
   ariaLabel = "Dense chart sparkline",
@@ -246,112 +254,120 @@ export function ChartSampleInteractionOverlay<TProperties = Record<string, unkno
 
     onSampleHover(createInteraction(event));
   };
-  const selectedBand =
-    selectedSample && domain[1] > domain[0]
-      ? orientation === "horizontal"
-        ? {
-            bottom:
-              plotArea.y +
-              clamp(
-                ((selectedSample.x1 - domain[0]) / domainSpan) * plotArea.height,
-                0,
-                plotArea.height,
-              ),
-            kind: "horizontal" as const,
-            middle:
-              plotArea.y +
-              clamp(
-                ((selectedSample.x - domain[0]) / domainSpan) * plotArea.height,
-                0,
-                plotArea.height,
-              ),
-            top:
-              plotArea.y +
-              clamp(
-                ((selectedSample.x0 - domain[0]) / domainSpan) * plotArea.height,
-                0,
-                plotArea.height,
-              ),
-          }
-        : {
-            kind: "vertical" as const,
-            left:
-              plotArea.x +
-              clamp(
-                ((selectedSample.x0 - domain[0]) / domainSpan) * plotArea.width,
-                0,
-                plotArea.width,
-              ),
-            right:
-              plotArea.x +
-              clamp(
-                ((selectedSample.x1 - domain[0]) / domainSpan) * plotArea.width,
-                0,
-                plotArea.width,
-              ),
-            x:
-              plotArea.x +
-              clamp(
-                ((selectedSample.x - domain[0]) / domainSpan) * plotArea.width,
-                0,
-                plotArea.width,
-              ),
-          }
+  const hasSelectedBand = selectedSample && domain[1] > domain[0];
+  const horizontalSelectedBand =
+    hasSelectedBand && orientation === "horizontal"
+      ? {
+          bottom:
+            plotArea.y +
+            clamp(
+              ((selectedSample.x1 - domain[0]) / domainSpan) * plotArea.height,
+              0,
+              plotArea.height,
+            ),
+          kind: "horizontal" as const,
+          middle:
+            plotArea.y +
+            clamp(
+              ((selectedSample.x - domain[0]) / domainSpan) * plotArea.height,
+              0,
+              plotArea.height,
+            ),
+          top:
+            plotArea.y +
+            clamp(
+              ((selectedSample.x0 - domain[0]) / domainSpan) * plotArea.height,
+              0,
+              plotArea.height,
+            ),
+        }
       : null;
+  const verticalSelectedBand =
+    hasSelectedBand && orientation !== "horizontal"
+      ? {
+          kind: "vertical" as const,
+          left:
+            plotArea.x +
+            clamp(
+              ((selectedSample.x0 - domain[0]) / domainSpan) * plotArea.width,
+              0,
+              plotArea.width,
+            ),
+          right:
+            plotArea.x +
+            clamp(
+              ((selectedSample.x1 - domain[0]) / domainSpan) * plotArea.width,
+              0,
+              plotArea.width,
+            ),
+          x:
+            plotArea.x +
+            clamp(
+              ((selectedSample.x - domain[0]) / domainSpan) * plotArea.width,
+              0,
+              plotArea.width,
+            ),
+        }
+      : null;
+  let selectedBandElement: JSX.Element | null = null;
+
+  if (horizontalSelectedBand) {
+    selectedBandElement = (
+      <>
+        <rect
+          data-chart-sample-selected-band={selectedSample?.index}
+          x={plotArea.x}
+          y={Math.min(horizontalSelectedBand.top, horizontalSelectedBand.bottom)}
+          width={plotArea.width}
+          height={Math.abs(horizontalSelectedBand.bottom - horizontalSelectedBand.top)}
+          fill="var(--primary)"
+          fillOpacity="0.1"
+          pointerEvents="none"
+        />
+        <line
+          data-chart-sample-selected-line={selectedSample?.index}
+          x1={plotArea.x}
+          x2={plotArea.x + plotArea.width}
+          y1={horizontalSelectedBand.middle}
+          y2={horizontalSelectedBand.middle}
+          stroke="var(--primary)"
+          strokeOpacity="0.8"
+          strokeWidth="1.2"
+          pointerEvents="none"
+        />
+      </>
+    );
+  } else if (verticalSelectedBand) {
+    selectedBandElement = (
+      <>
+        <rect
+          data-chart-sample-selected-band={selectedSample?.index}
+          x={Math.min(verticalSelectedBand.left, verticalSelectedBand.right)}
+          y={plotArea.y}
+          width={Math.abs(verticalSelectedBand.right - verticalSelectedBand.left)}
+          height={plotArea.height}
+          fill="var(--primary)"
+          fillOpacity="0.1"
+          pointerEvents="none"
+        />
+        <line
+          data-chart-sample-selected-line={selectedSample?.index}
+          x1={verticalSelectedBand.x}
+          x2={verticalSelectedBand.x}
+          y1={plotArea.y}
+          y2={plotArea.y + plotArea.height}
+          stroke="var(--primary)"
+          strokeOpacity="0.8"
+          strokeWidth="1.2"
+          pointerEvents="none"
+        />
+      </>
+    );
+  }
 
   return (
     <g className={className} data-chart-sample-interaction-layer="">
-      {selectedBand ? (
-        selectedBand.kind === "horizontal" ? (
-          <>
-            <rect
-              data-chart-sample-selected-band={selectedSample?.index}
-              x={plotArea.x}
-              y={Math.min(selectedBand.top, selectedBand.bottom)}
-              width={plotArea.width}
-              height={Math.abs(selectedBand.bottom - selectedBand.top)}
-              fill="var(--primary)"
-              fillOpacity="0.1"
-              pointerEvents="none"
-            />
-            <line
-              data-chart-sample-selected-line={selectedSample?.index}
-              x1={plotArea.x}
-              x2={plotArea.x + plotArea.width}
-              y1={selectedBand.middle}
-              y2={selectedBand.middle}
-              stroke="var(--primary)"
-              strokeOpacity="0.8"
-              strokeWidth="1.2"
-              pointerEvents="none"
-            />
-          </>
-        ) : (
-          <>
-            <rect
-              data-chart-sample-selected-band={selectedSample?.index}
-              x={Math.min(selectedBand.left, selectedBand.right)}
-              y={plotArea.y}
-              width={Math.abs(selectedBand.right - selectedBand.left)}
-              height={plotArea.height}
-              fill="var(--primary)"
-              fillOpacity="0.1"
-              pointerEvents="none"
-            />
-            <line
-              data-chart-sample-selected-line={selectedSample?.index}
-              x1={selectedBand.x}
-              x2={selectedBand.x}
-              y1={plotArea.y}
-              y2={plotArea.y + plotArea.height}
-              stroke="var(--primary)"
-              strokeOpacity="0.8"
-              strokeWidth="1.2"
-              pointerEvents="none"
-            />
-          </>
-        )
-      ) : null}
+      {selectedBandElement}
       <rect
         data-chart-sample-interaction-overlay=""
         x={plotArea.x}

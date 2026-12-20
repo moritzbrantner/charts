@@ -1,4 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type JSX,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
 
 import { createChartRenderData } from "../density";
 import {
@@ -44,7 +54,6 @@ import type {
   ChartSeriesLegendProps,
   ChartWithLegendProps,
 } from "./types";
-import type { JSX, KeyboardEvent, MouseEvent, PointerEvent } from "react";
 
 export function ChartPanel({
   badge,

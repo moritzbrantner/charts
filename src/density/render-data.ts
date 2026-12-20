@@ -409,14 +409,19 @@ export function createChartCalendarHeatmapData<TProperties>(
 
   const hasFinitePointDayStart = pointDayMin !== Number.POSITIVE_INFINITY;
   const includeEmptyDays = options.includeEmptyDays ?? Boolean(xDomain);
-  const firstDayStart =
-    xDomain !== null ? startOfDay(xDomain[0]) : hasFinitePointDayStart ? pointDayMin : 0;
-  const lastDayStart =
-    xDomain !== null
-      ? startOfDay(Math.max(xDomain[0], xDomain[1] - dayMs * 1e-9))
-      : hasFinitePointDayStart
-        ? pointDayMax
-        : firstDayStart;
+  let firstDayStart: number;
+  let lastDayStart: number;
+
+  if (xDomain !== null) {
+    firstDayStart = startOfDay(xDomain[0]);
+    lastDayStart = startOfDay(Math.max(xDomain[0], xDomain[1] - dayMs * 1e-9));
+  } else if (hasFinitePointDayStart) {
+    firstDayStart = pointDayMin;
+    lastDayStart = pointDayMax;
+  } else {
+    firstDayStart = 0;
+    lastDayStart = firstDayStart;
+  }
   const metricKeys = collectDensityMetricKeys(selectedPoints.map((point) => point.metrics));
   const dayLookup = new Map<number, MutableCalendarHeatmapDatum<TProperties>>();
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type JSX, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { usePlotArea } from "recharts";
 
@@ -25,7 +25,6 @@ import type {
   ChartXAxisNavigationMenuProps,
   ChartYAxisRangeMenuProps,
 } from "./types";
-import type { JSX, MouseEvent } from "react";
 
 const CHART_AXIS_SCALE_DEFINITIONS: Array<{
   description: string;
@@ -258,6 +257,14 @@ export function ChartXAxisNavigationMenu({
   );
 }
 
+function getChartAxisTransformMenuTitle(showScale: boolean, axis: "x" | "y"): string {
+  if (!showScale) {
+    return "Y-axis range";
+  }
+
+  return axis === "y" ? "Y-axis transform" : "X-axis transform";
+}
+
 function ChartAxisTransformMenuContent({
   "aria-label": ariaLabel,
   axis,
@@ -294,11 +301,7 @@ function ChartAxisTransformMenuContent({
   });
   const resolvedAriaLabel =
     ariaLabel ?? (axis === "y" ? "Y-axis transform menu" : "X-axis transform menu");
-  const title = showScale
-    ? axis === "y"
-      ? "Y-axis transform"
-      : "X-axis transform"
-    : "Y-axis range";
+  const title = getChartAxisTransformMenuTitle(showScale, axis);
   const scaleDefinitions = getChartAxisScaleDefinitions();
 
   const resetInputs = useCallback(() => {

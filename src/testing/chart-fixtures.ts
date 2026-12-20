@@ -50,23 +50,59 @@ export function createSparsePoints(): Array<ChartSeriesPoint<FixtureProperties>>
   });
 }
 
+function getOutlierY(y: number, index: number): number {
+  if (index === 180 || index === 512) {
+    return y * 2.8;
+  }
+
+  if (index === 304) {
+    return y * 0.28;
+  }
+
+  return y;
+}
+
+function getPlanLift(plan: FixturePlan): number {
+  if (plan === "enterprise") {
+    return 40;
+  }
+
+  if (plan === "scale") {
+    return 20;
+  }
+
+  return 0;
+}
+
+function getPlanAccounts(plan: FixturePlan): number {
+  if (plan === "enterprise") {
+    return 3;
+  }
+
+  if (plan === "scale") {
+    return 2;
+  }
+
+  return 1;
+}
+
 export function createOutlierPoints(): Array<ChartSeriesPoint<FixtureProperties>> {
   return createTelemetryPoints().map((point, index) => ({
     ...point,
-    y: index === 180 || index === 512 ? point.y * 2.8 : index === 304 ? point.y * 0.28 : point.y,
+    y: getOutlierY(point.y, index),
   }));
 }
 
 export function createGroupedPlanPoints(): Array<ChartSeriesPoint<FixtureProperties>> {
   return createTelemetryPoints().map((point, index) => {
     const plan = plans[index % plans.length];
-    const planLift = plan === "enterprise" ? 40 : plan === "scale" ? 20 : 0;
+    const planLift = getPlanLift(plan);
 
     return {
       ...point,
       metrics: {
         ...point.metrics,
-        accounts: plan === "enterprise" ? 3 : plan === "scale" ? 2 : 1,
+        accounts: getPlanAccounts(plan),
       },
       properties: {
         channel: point.properties?.channel ?? channels[index % channels.length],

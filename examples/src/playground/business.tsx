@@ -1,4 +1,10 @@
-import { createChartFunnelData, createChartWaterfallData } from "@moritzbrantner/charts";
+import {
+  createChartFunnelData,
+  createChartWaterfallData,
+  type ChartFunnelRow,
+  type ChartWaterfallRow,
+  type IndexedChartSeriesPoint,
+} from "@moritzbrantner/charts";
 
 import { type createPlaygroundLabels } from "./candlestick";
 import {
@@ -8,24 +14,19 @@ import {
   formatPercent,
   titleCase,
 } from "./data";
-import { playgroundChannels, playgroundPlans } from "./model";
-import { type getExampleBusinessMetric } from "./playground-renderer";
-
-import type {
-  ExampleDataSetId,
-  PlaygroundChannel,
-  PlaygroundChartType,
-  PlaygroundHierarchy,
-  PlaygroundHierarchySelection,
-  PlaygroundMetricAccessor,
-  PlaygroundPlan,
-  TelemetryProperties,
+import {
+  playgroundChannels,
+  playgroundPlans,
+  type ExampleDataSetId,
+  type PlaygroundChannel,
+  type PlaygroundChartType,
+  type PlaygroundHierarchy,
+  type PlaygroundHierarchySelection,
+  type PlaygroundMetricAccessor,
+  type PlaygroundPlan,
+  type TelemetryProperties,
 } from "./model";
-import type {
-  ChartFunnelRow,
-  ChartWaterfallRow,
-  IndexedChartSeriesPoint,
-} from "@moritzbrantner/charts";
+import { type getExampleBusinessMetric } from "./playground-renderer";
 
 export function createBusinessWaterfallData(
   currentPoints: Array<IndexedChartSeriesPoint<TelemetryProperties>>,

@@ -372,7 +372,7 @@ function stitchContourSegments(segments: readonly ChartContourSegment[]): ChartC
     const seed = segments[seedIndex];
     const firstDegree = adjacency.get(getContourPointKey(seed[0]))?.length ?? 0;
     const secondDegree = adjacency.get(getContourPointKey(seed[1]))?.length ?? 0;
-    const seedStartEndpoint: 0 | 1 = firstDegree === 1 ? 0 : secondDegree === 1 ? 1 : 0;
+    const seedStartEndpoint: 0 | 1 = firstDegree !== 1 && secondDegree === 1 ? 1 : 0;
     const startPoint = seed[seedStartEndpoint];
     const startKey = getContourPointKey(startPoint);
     const points: ChartContourPoint[] = [startPoint];

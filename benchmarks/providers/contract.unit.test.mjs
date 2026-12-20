@@ -40,17 +40,17 @@ function complete() {
   const initial = fixture(16, 17);
   const replacement = fixture(16, 17, 1);
   const windowed = describe(replacement.points.slice(4, 8));
-  for (const kind of KINDS)
-    for (const provider of PROVIDERS)
+  for (const kind of KINDS) {
+    for (const provider of PROVIDERS) {
       for (const phase of phasesForKind(kind, 16)) {
-        const data =
-          phase === "mount" || phase === "select"
-            ? initial
-            : phase === "replace"
-              ? replacement
-              : windowed;
+        let data = windowed;
+        if (phase === "mount" || phase === "select") {
+          data = initial;
+        } else if (phase === "replace") {
+          data = replacement;
+        }
         const interaction = isInteractionPhase(phase);
-        for (let trial = 0; trial < 5; trial += 1)
+        for (let trial = 0; trial < 5; trial += 1) {
           report.samples.push({
             kind,
             size: 16,
@@ -69,7 +69,10 @@ function complete() {
             pointCount: phase === "destroy" ? 0 : data.points.length,
             domNodes: phase === "destroy" ? 0 : 10,
           });
+        }
       }
+    }
+  }
   return report;
 }
 
@@ -88,7 +91,7 @@ function tar(name, text, type = "0") {
   );
 }
 
-test("fixtures are deterministic, sorted, finite and change with seed/revision", () => {
+await test("fixtures are deterministic, sorted, finite and change with seed/revision", () => {
   const first = fixture(1000, 7);
   assert.deepEqual(first, fixture(1000, 7));
   assert.notEqual(first.checksum, fixture(1000, 8).checksum);
@@ -99,13 +102,14 @@ test("fixtures are deterministic, sorted, finite and change with seed/revision",
   assert.ok(first.points.every((point, index) => Number.isFinite(point.y) && point.x === index));
 });
 
-test("large fixtures do not use spread-argument min/max", () => {
+await test("large fixtures do not use spread-argument min/max", () => {
   assert.equal(fixture(200_000).points.length, 200_000);
 });
 
-test("invalid workloads fail rather than become empty fast charts", () => {
-  for (const value of [0, -1, NaN, Infinity, 1.5, "", "hello"])
+await test("invalid workloads fail rather than become empty fast charts", () => {
+  for (const value of [0, -1, NaN, Infinity, 1.5, "", "hello"]) {
     assert.throws(() => integer(value, "value"));
+  }
   assert.throws(() => fixture(3));
   assert.throws(() => describe([]));
   assert.throws(() => describe([{ x: 1, y: NaN }]));
@@ -117,31 +121,35 @@ test("invalid workloads fail rather than become empty fast charts", () => {
   );
 });
 
-test("point oracle rejects truncated and stale provider data", () => {
+await test("point oracle rejects truncated and stale provider data", () => {
   const points = fixture(16).points;
   assertPoints(structuredClone(points), points);
   assert.throws(() => assertPoints(points.slice(1), points));
   assert.throws(() => assertPoints(fixture(16, 20260923, 1).points, points));
 });
 
-test("quantiles preserve input, interpolate medians and reject invalid samples", () => {
+await test("quantiles preserve input, interpolate medians and reject invalid samples", () => {
   const values = [8, 2, 4, 6];
   assert.equal(quantile(values, 0.5), 5);
   assert.equal(quantile(values, 0.95), 7.699999999999999);
   assert.deepEqual(values, [8, 2, 4, 6]);
   assert.deepEqual(summarize([3]), { count: 1, median: 3, p95: 3, min: 3, max: 3 });
-  for (const invalid of [[], [-1], [NaN], [Infinity]]) assert.throws(() => summarize(invalid));
+  for (const invalid of [[], [-1], [NaN], [Infinity]]) {
+    assert.throws(() => summarize(invalid));
+  }
   assert.throws(() => quantile([1], 2));
 });
 
-test("provider order rotates deterministically without omissions", () => {
+await test("provider order rotates deterministically without omissions", () => {
   assert.deepEqual(order(0), PROVIDERS);
   assert.deepEqual(order(3), PROVIDERS);
-  for (const index of [0, 1, 2]) assert.deepEqual([...order(index)].sort(), [...PROVIDERS].sort());
+  for (const index of [0, 1, 2]) {
+    assert.deepEqual([...order(index)].sort(), [...PROVIDERS].sort());
+  }
   assert.equal(new Set([order(0)[0], order(1)[0], order(2)[0]]).size, 3);
 });
 
-test("interaction phases only run where a comparable isolated target is available", () => {
+await test("interaction phases only run where a comparable isolated target is available", () => {
   assert.deepEqual(phasesForKind("sparkline", 256), [
     "mount",
     "replace",
@@ -163,7 +171,7 @@ test("interaction phases only run where a comparable isolated target is availabl
   assert.throws(() => phasesForKind("unknown", 256));
 });
 
-test("complete matrix passes and preserves every timing sample", () => {
+await test("complete matrix passes and preserves every timing sample", () => {
   const report = complete();
   assertComplete(report);
   const rows = aggregate(report);
@@ -269,21 +277,28 @@ for (const [name, mutate] of [
       report.samples.find((row) => row.phase === "destroy").domNodes = 1;
     },
   ],
-])
-  test(`rejects ${name}`, () => {
+]) {
+  await test(`rejects ${name}`, () => {
     const report = complete();
     mutate(report);
     assert.throws(() => assertComplete(report));
   });
+}
 
-test("same-runner comparison uses first-frame, interaction, and settled metrics by phase", () => {
+await test("same-runner comparison uses first-frame, interaction, and settled metrics by phase", () => {
   const baseline = complete();
   const current = structuredClone(baseline);
   for (const row of current.samples) {
-    if (row.provider !== "charts-svg") continue;
-    if (row.phase === "select") row.interactionMs *= 1.2;
-    else if (row.phase === "mount") row.firstFrameMs *= 1.2;
-    else row.settledMs *= 1.2;
+    if (row.provider !== "charts-svg") {
+      continue;
+    }
+    if (row.phase === "select") {
+      row.interactionMs *= 1.2;
+    } else if (row.phase === "mount") {
+      row.firstFrameMs *= 1.2;
+    } else {
+      row.settledMs *= 1.2;
+    }
   }
   const comparison = compare(baseline, current, 15);
   const expected = KINDS.reduce((total, kind) => total + phasesForKind(kind, 16).length, 0);
@@ -295,7 +310,7 @@ test("same-runner comparison uses first-frame, interaction, and settled metrics 
   assert.equal(baseline.samples[0].firstFrameMs, 12);
 });
 
-test("comparisons refuse environment/protocol/config drift and zero denominators", () => {
+await test("comparisons refuse environment/protocol/config drift and zero denominators", () => {
   const baseline = complete();
   for (const mutate of [
     (report) => {
@@ -311,7 +326,9 @@ test("comparisons refuse environment/protocol/config drift and zero denominators
       report.samples.forEach((row) => {
         row.firstFrameMs = 0;
         row.settledMs = 0;
-        if (row.phase === "select") row.interactionMs = 0;
+        if (row.phase === "select") {
+          row.interactionMs = 0;
+        }
       });
     },
   ]) {
@@ -322,7 +339,7 @@ test("comparisons refuse environment/protocol/config drift and zero denominators
   assert.throws(() => compare(baseline, baseline, NaN));
 });
 
-test("smoke evidence cannot become a timing ratchet", () => {
+await test("smoke evidence cannot become a timing ratchet", () => {
   const report = complete();
   report.config.repeats = 1;
   report.samples = report.samples.filter((row) => row.trial === 0);
@@ -330,7 +347,7 @@ test("smoke evidence cannot become a timing ratchet", () => {
   assert.throws(() => compare(report, report), /at least five/);
 });
 
-test("vendor reader selects only exact regular members and rejects malformed archives", () => {
+await test("vendor reader selects only exact regular members and rejects malformed archives", () => {
   const archive = tar("package/dist/chart.js", "console.log('vendor');");
   assert.equal(member(archive, "package/dist/chart.js").toString(), "console.log('vendor');");
   assert.throws(() => member(archive, "../dist/chart.js"));
@@ -342,7 +359,7 @@ test("vendor reader selects only exact regular members and rejects malformed arc
   assert.throws(() => member(gzipSync(truncated), "file"), /Truncated/);
 });
 
-test("npm archive integrity is checked before reading or executing vendor code", () => {
+await test("npm archive integrity is checked before reading or executing vendor code", () => {
   const archive = tar("package/package.json", "{}");
   const integrity = `sha512-${createHash("sha512").update(archive).digest("base64")}`;
   verifyArchive(archive, integrity);
@@ -350,7 +367,7 @@ test("npm archive integrity is checked before reading or executing vendor code",
   assert.throws(() => verifyArchive(archive, "sha1-unsupported"));
 });
 
-test("verified vendor cache works offline and corrupt bytes fail closed", async () => {
+await test("verified vendor cache works offline and corrupt bytes fail closed", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "charts-vendors-"));
   try {
     for (const [id, pin] of Object.entries(VENDORS)) {

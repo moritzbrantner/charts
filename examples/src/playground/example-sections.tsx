@@ -52,6 +52,11 @@ import {
   measureChartSeries,
   useChartSeriesVisibility,
   useProgressiveChartDensity,
+  type ChartAxisRange,
+  type ChartDensitySample,
+  type ChartRange,
+  type ChartSeriesPoint,
+  type ChartValueMode,
 } from "@moritzbrantner/charts";
 
 import {
@@ -66,13 +71,6 @@ import {
 } from "./data";
 
 import type { ChartVariantId, TelemetryProperties } from "./model";
-import type {
-  ChartAxisRange,
-  ChartDensitySample,
-  ChartRange,
-  ChartSeriesPoint,
-  ChartValueMode,
-} from "@moritzbrantner/charts";
 
 export function ValueModeExamples({
   activeRange,

@@ -231,6 +231,7 @@ export async function expectLongTasksWithinBudget(page: Page, maxCount: number) 
 }
 
 declare global {
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- TS-003 exception: declaration merging augments the global Window.
   interface Window {
     __chartLongTasks?: Array<{
       duration: number;

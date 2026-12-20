@@ -130,6 +130,7 @@
     "bench:providers:compare": "node benchmarks/providers/run.mjs --compare",
     "bench:providers:full": "node benchmarks/providers/run.mjs --full",
     "bench:providers:smoke": "node benchmarks/providers/run.mjs --smoke",
-    "bench:providers:test": "node --test benchmarks/providers/contract.test.mjs"
+    "bench:providers:test": "node --test benchmarks/providers/contract.unit.test.mjs",
+    "test:unit": "vitest run"
   }
 }

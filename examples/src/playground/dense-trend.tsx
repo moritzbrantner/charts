@@ -1,4 +1,10 @@
-import { ActionMenu, Button, ContextActionMenu, copyText } from "@moritzbrantner/ui";
+import {
+  ActionMenu,
+  Button,
+  ContextActionMenu,
+  copyText,
+  type MenuActionItem,
+} from "@moritzbrantner/ui";
 import { useCallback, useMemo, useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts";
 
@@ -28,7 +34,6 @@ import {
 import { chartConfig, formatCompact, formatHour } from "./data";
 
 import type { TelemetryProperties } from "./model";
-import type { MenuActionItem } from "@moritzbrantner/ui";
 
 export function DenseTrendExample({
   activeRange,
@@ -160,10 +165,16 @@ export function DenseTrendExample({
           onDomainChange(createPaddedBinDomain(sample, fullDomain));
           break;
         case "copy-range":
-          void copyText(formatSampleRange(sample));
+          copyText(formatSampleRange(sample)).catch((error: unknown) => {
+            console.error(error);
+          });
           break;
         case "copy-summary":
-          void copyText(formatSampleSummary(sample, valueMode, definition.axisLabel));
+          copyText(formatSampleSummary(sample, valueMode, definition.axisLabel)).catch(
+            (error: unknown) => {
+              console.error(error);
+            },
+          );
           break;
       }
     },

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type JSX, type KeyboardEvent } from "react";
 
 import { Button } from "../internal/ui-primitives";
 
@@ -22,7 +22,6 @@ import type {
   ChartTreeSvgProps,
   ChartTreemapSvgProps,
 } from "./types";
-import type { JSX, KeyboardEvent } from "react";
 
 export function ChartTreemapSvg<TPayload = unknown>({
   ariaLabel = "Chart treemap",
@@ -65,20 +64,28 @@ export function ChartTreemapSvg<TPayload = unknown>({
       : null;
   const activeFocusNode = focusedNode ?? rootNode;
   const allVisibleNodes = data.filter((node) => node.depth > 0);
-  const clickableNodes = zoomable
-    ? activeFocusNode === null
-      ? data.filter((node) => node.depth === 1)
-      : (childrenByParentId.get(activeFocusNode.id) ?? [])
-    : allVisibleNodes;
+  let clickableNodes: typeof allVisibleNodes;
+
+  if (!zoomable) {
+    clickableNodes = allVisibleNodes;
+  } else if (activeFocusNode === null) {
+    clickableNodes = data.filter((node) => node.depth === 1);
+  } else {
+    clickableNodes = childrenByParentId.get(activeFocusNode.id) ?? [];
+  }
+
   const clickableNodeIds = new Set(clickableNodes.map((node) => node.id));
   const focusRootId = activeFocusNode?.id ?? null;
-  const visibleNodes = zoomable
-    ? focusRootId === null
-      ? allVisibleNodes
-      : data.filter(
-          (node) => node.id !== focusRootId && isTreemapDescendantOf(node, focusRootId, nodeById),
-        )
-    : allVisibleNodes;
+  let visibleNodes: typeof allVisibleNodes;
+
+  if (zoomable && focusRootId !== null) {
+    visibleNodes = data.filter(
+      (node) => node.id !== focusRootId && isTreemapDescendantOf(node, focusRootId, nodeById),
+    );
+  } else {
+    visibleNodes = allVisibleNodes;
+  }
+
   const previewNodes = zoomable
     ? visibleNodes.filter((node) => !clickableNodeIds.has(node.id))
     : [];

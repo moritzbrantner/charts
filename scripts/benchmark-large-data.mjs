@@ -496,12 +496,20 @@ function createComparison(
     hybridName,
     minimumSpeedup: regressionFloor,
     speedup,
-    status: passed ? "pass" : warnBelowTarget || aboveRegressionFloor ? "warn" : "fail",
+    status: resolveWasmRatioStatus(passed, warnBelowTarget || aboveRegressionFloor),
     targetSpeedup,
     type,
     wasmDurationMs: wasm.durationMs,
     wasmName,
   };
+}
+
+function resolveWasmRatioStatus(passed, warn) {
+  if (passed) {
+    return "pass";
+  }
+
+  return warn ? "warn" : "fail";
 }
 
 function readWasmRatioFailures(comparisons) {

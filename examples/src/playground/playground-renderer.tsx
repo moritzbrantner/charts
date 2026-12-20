@@ -31,17 +31,18 @@ import {
 } from "@moritzbrantner/charts";
 
 import { formatCompact, formatCurrency, formatHour, titleCase } from "./data";
-import { playgroundPlans } from "./model";
-
-import type {
-  ExampleDataSet,
-  ExampleDataSetId,
-  PlaygroundBusinessChartType,
-  PlaygroundChartType,
-  PlaygroundCurve,
-  PlaygroundMetricAccessor,
-  TelemetryProperties,
+import {
+  playgroundPlans,
+  type ExampleDataSet,
+  type ExampleDataSetId,
+  type PlaygroundBusinessChartType,
+  type PlaygroundChartType,
+  type PlaygroundCurve,
+  type PlaygroundMetricAccessor,
+  type TelemetryProperties,
 } from "./model";
+
+import type { ReactNode } from "react";
 
 export type PlaygroundRenderRow = ReturnType<
   typeof createChartRenderData<TelemetryProperties>
@@ -230,49 +231,58 @@ export function renderPlaygroundChart({
     switch (chartType) {
       case "bar":
       case "histogram":
-      case "stacked":
+      case "stacked": {
+        let horizontalBarRows: typeof histogramRows | typeof groupedRows | typeof rows;
+
+        if (chartType === "histogram") {
+          horizontalBarRows = histogramRows;
+        } else if (chartType === "stacked") {
+          horizontalBarRows = groupedRows;
+        } else {
+          horizontalBarRows = rows;
+        }
+
+        let horizontalBarSeries: ReactNode;
+
+        if (chartType === "stacked") {
+          horizontalBarSeries = grouped.groups.map((group, index) =>
+            visibleSeriesIds.has(group.key) ? (
+              <Bar
+                key={group.key}
+                dataKey={group.key}
+                fill={`var(--chart-${(index % 5) + 1})`}
+                radius={barRadius}
+                stackId="playground"
+                {...rechartsAnimationProps}
+              />
+            ) : null,
+          );
+        } else if (visibleSeriesIds.has(chartType === "histogram" ? "count" : valueMode)) {
+          horizontalBarSeries = (
+            <Bar
+              dataKey={chartType === "histogram" ? "count" : valueMode}
+              fill={chartType === "histogram" ? "var(--color-count)" : "var(--color-value)"}
+              radius={barRadius}
+              {...rechartsAnimationProps}
+            />
+          );
+        } else {
+          horizontalBarSeries = null;
+        }
+
         return (
-          <BarChart
-            data={
-              chartType === "histogram"
-                ? histogramRows
-                : chartType === "stacked"
-                  ? groupedRows
-                  : rows
-            }
-            layout="vertical"
-            margin={commonMargin}
-          >
+          <BarChart data={horizontalBarRows} layout="vertical" margin={commonMargin}>
             {grid}
             {horizontalXAxis}
             {horizontalYAxis}
             <Tooltip />
             {thresholdLine}
-            {chartType === "stacked" ? (
-              grouped.groups.map((group, index) =>
-                visibleSeriesIds.has(group.key) ? (
-                  <Bar
-                    key={group.key}
-                    dataKey={group.key}
-                    fill={`var(--chart-${(index % 5) + 1})`}
-                    radius={barRadius}
-                    stackId="playground"
-                    {...rechartsAnimationProps}
-                  />
-                ) : null,
-              )
-            ) : visibleSeriesIds.has(chartType === "histogram" ? "count" : valueMode) ? (
-              <Bar
-                dataKey={chartType === "histogram" ? "count" : valueMode}
-                fill={chartType === "histogram" ? "var(--color-count)" : "var(--color-value)"}
-                radius={barRadius}
-                {...rechartsAnimationProps}
-              />
-            ) : null}
+            {horizontalBarSeries}
             {axisTransformMenu}
             {chartType === "histogram" ? null : sampleOverlay}
           </BarChart>
         );
+      }
       case "combo":
       case "line":
       case "area":
@@ -321,6 +331,13 @@ export function renderPlaygroundChart({
       case "treemap":
       case "waterfall":
         return null;
+      case "circle-pack":
+      case "flame-graph":
+      case "icicle":
+      case "indented-tree":
+      case "radial-tree":
+      case "tree":
+        return undefined;
     }
   }
 
@@ -500,6 +517,13 @@ export function renderPlaygroundChart({
           {sampleOverlay}
         </AreaChart>
       );
+    case "circle-pack":
+    case "flame-graph":
+    case "icicle":
+    case "indented-tree":
+    case "radial-tree":
+    case "tree":
+      return undefined;
   }
 }
 
@@ -806,6 +830,13 @@ export function getPlaygroundChartDescription(
     case "scatter":
     case "stacked":
       return selectedDataset.description;
+    case "circle-pack":
+    case "flame-graph":
+    case "icicle":
+    case "indented-tree":
+    case "radial-tree":
+    case "tree":
+      return undefined;
   }
 }
 

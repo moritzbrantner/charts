@@ -1,4 +1,10 @@
-import { createBinnedSeriesIndex } from "../data-density";
+import {
+  createBinnedSeriesIndex,
+  type BinnedSeries,
+  type BinnedSeriesIndex,
+  type BinnedSeriesIndexOptions,
+  type BinnedSeriesQuery,
+} from "../data-density";
 import { createWasmChartDensityIndex } from "../wasm-index";
 import { loadChartWasmKernel } from "../wasm-kernel";
 
@@ -14,9 +20,16 @@ import {
   createRangeAggregateBinnedSeries,
   isChartPercentileMode,
   shouldUsePointStoreForQuery,
+  type ChartPointStore,
+  type ChartRangeAggregateStore,
 } from "./point-store";
 import { createChartDensitySample } from "./render-data";
-import { clampInteger, normalizeChartDomain, scheduleChartDensityWarmup } from "./shared";
+import {
+  clampInteger,
+  normalizeChartDomain,
+  scheduleChartDensityWarmup,
+  type StaticChartDensityIndexOptions,
+} from "./shared";
 import {
   attachChartDensityWorkFacts,
   createMutableChartDensityWorkFacts,
@@ -24,14 +37,6 @@ import {
 } from "./work-facts";
 import { createChartDensityWorkerIndex } from "./worker-client";
 
-import type {
-  BinnedSeries,
-  BinnedSeriesIndex,
-  BinnedSeriesIndexOptions,
-  BinnedSeriesQuery,
-} from "../data-density";
-import type { ChartPointStore, ChartRangeAggregateStore } from "./point-store";
-import type { StaticChartDensityIndexOptions } from "./shared";
 import type {
   BinnedSeriesBackend,
   ChartDensityBackendPolicyInput,

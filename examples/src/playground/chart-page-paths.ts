@@ -1,9 +1,13 @@
 import { getInitialSnapshot, getNextSnapshot } from "xstate";
 import { getAdjacencyMap, getShortestPaths } from "xstate/graph";
 
-import { linePageEventLabels, linePageMachine, linePageStates } from "./chart-page-machine";
-
-import type { LinePageEvent, LinePageState } from "./chart-page-machine";
+import {
+  linePageEventLabels,
+  linePageMachine,
+  linePageStates,
+  type LinePageEvent,
+  type LinePageState,
+} from "./chart-page-machine";
 
 export type LinePagePath = {
   events: LinePageEvent[];
@@ -82,7 +86,9 @@ export function getLinePageCoverage(paths: readonly LinePagePath[]) {
   const coveredStates = new Set<LinePageState>();
 
   for (const path of paths) {
-    for (const state of path.states) coveredStates.add(state);
+    for (const state of path.states) {
+      coveredStates.add(state);
+    }
     path.events.forEach((event, index) => {
       coveredEdges.add(`${path.states[index]}|${event}`);
     });

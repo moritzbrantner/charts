@@ -41,7 +41,9 @@ pub fn aggregate_density_bins(
     bin_count: usize,
 ) -> Result<JsValue, JsValue> {
     if !domain_min.is_finite() || !domain_max.is_finite() || domain_max <= domain_min {
-        return Err(JsValue::from_str("density domain must be finite and increasing"));
+        return Err(JsValue::from_str(
+            "density domain must be finite and increasing",
+        ));
     }
     if bin_count == 0 {
         return Err(JsValue::from_str("bin_count must be greater than zero"));
@@ -57,7 +59,11 @@ pub fn aggregate_density_bins(
     for index in 0..point_count {
         let point_x = x[index];
         let point_y = y[index];
-        if !point_x.is_finite() || !point_y.is_finite() || point_x < domain_min || point_x > domain_max {
+        if !point_x.is_finite()
+            || !point_y.is_finite()
+            || point_x < domain_min
+            || point_x > domain_max
+        {
             continue;
         }
 
@@ -168,7 +174,11 @@ pub fn percentile(values: &[f64], quantile: f64) -> Result<f64, JsValue> {
         return Err(JsValue::from_str("quantile must be between 0 and 1"));
     }
 
-    let mut finite: Vec<f64> = values.iter().copied().filter(|value| value.is_finite()).collect();
+    let mut finite: Vec<f64> = values
+        .iter()
+        .copied()
+        .filter(|value| value.is_finite())
+        .collect();
     if finite.is_empty() {
         return Ok(f64::NAN);
     }
@@ -191,11 +201,13 @@ mod tests {
 
     #[test]
     fn histogram_keeps_upper_boundary_in_the_last_bucket() {
-        let buckets = compute_histogram(&[0.0, 1.0, 2.0, 3.0, 4.0, f64::NAN], 0.0, 4.0, 4)
-            .unwrap();
+        let buckets = compute_histogram(&[0.0, 1.0, 2.0, 3.0, 4.0, f64::NAN], 0.0, 4.0, 4).unwrap();
 
         assert_eq!(
-            buckets.iter().map(|bucket| bucket.point_count).collect::<Vec<_>>(),
+            buckets
+                .iter()
+                .map(|bucket| bucket.point_count)
+                .collect::<Vec<_>>(),
             vec![1, 1, 1, 2]
         );
         assert_eq!(buckets[3].sum_value, 7.0);
@@ -209,7 +221,10 @@ mod tests {
         let buckets = compute_histogram(&[4.0, 5.0, 5.0, 6.0], 5.0, 5.0, 3).unwrap();
 
         assert_eq!(
-            buckets.iter().map(|bucket| bucket.point_count).collect::<Vec<_>>(),
+            buckets
+                .iter()
+                .map(|bucket| bucket.point_count)
+                .collect::<Vec<_>>(),
             vec![2, 0, 0]
         );
         assert_eq!(buckets[0].value0, 5.0);

@@ -1531,6 +1531,7 @@ class TestChartDensityWorker {
         return this.#index?.getPointById(message.pointId ?? "");
       case "getSeriesBounds":
         return this.#index?.getSeriesBounds();
+      case undefined:
       default:
         throw new Error(`Unsupported worker method: ${message.method ?? "unknown"}`);
     }

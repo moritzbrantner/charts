@@ -7,6 +7,7 @@ import {
   ChartRangeSelector,
   createChartDensityIndex,
   createChartDensityViewportSummary,
+  type ChartValueMode,
 } from "@moritzbrantner/charts";
 
 import { ChartPlayground } from "./chart-playground";
@@ -31,10 +32,7 @@ import {
   SparklineExample,
   ValueModeExamples,
 } from "./example-sections";
-import { ranges } from "./model";
-
-import type { ExampleDataSetId } from "./model";
-import type { ChartValueMode } from "@moritzbrantner/charts";
+import { ranges, type ExampleDataSetId } from "./model";
 
 export function App() {
   const page = getExamplePage();
