@@ -74,6 +74,79 @@ describe("chart analytics", () => {
     ).toEqual([4, 6, 6]);
   });
 
+  test("rolling extrema support windows larger than the JS argument limit", () => {
+    const [sample] = createSamples([4]);
+    const samples = Array<ChartDensitySample>(150_000).fill(sample!);
+    samples[0] = { ...sample!, y: -7 };
+    samples[samples.length - 1] = { ...sample!, y: 9 };
+    for (const statistic of ["min", "max"] as const) {
+      const result = createRollingChartSeries(samples, {
+        statistic,
+        windowSize: samples.length * 2,
+      });
+      expect(result[0]?.value).toBe(statistic === "min" ? -7 : 9);
+      expect(result.at(-1)?.value).toBe(result[0]?.value);
+    }
+  });
+
+  test("rolling windows recover small values after a large sample leaves", () => {
+    const samples = createSamples([1e20, 1, 2, null, 3]);
+    const sums = createRollingChartSeries(samples, { statistic: "sum", windowSize: 2 });
+    expect(sums.map((point) => point.value)).toEqual([1e20, 3, 2, 3, 3]);
+  });
+
+  test("rolling sums keep small residuals through cancellation and block changes", () => {
+    const samples = createSamples([0, 1e20, -1e20, 1, 1e20, -1e20]);
+    const sums = createRollingChartSeries(samples, { statistic: "sum", windowSize: 3 });
+    expect(sums.slice(2, 5).map((point) => point.value)).toEqual([1, 1, 1]);
+  });
+
+  test("a reversed partial sum cannot overflow a finite window", () => {
+    const samples = createSamples([0, 1, 2, 3, 4]);
+    const max = Number.MAX_VALUE;
+    const values = [0, -max, max, max, 0];
+    const sums = createRollingChartSeries(samples, {
+      accessor: (sample) => values[sample.index],
+      statistic: "sum",
+      windowSize: 3,
+    });
+    expect(sums.map((point) => point.value)).toEqual([-max, 0, max, Infinity, max]);
+  });
+
+  test("rolling statistics match direct windows at both edges and around gaps", () => {
+    const values = Array.from({ length: 83 }, (_, i) => (i % 7 < 2 ? null : ((i * 19) % 23) - 11));
+    const samples = createSamples(values);
+    for (const statistic of ["min", "max", "sum", "average"] as const) {
+      for (const windowSize of [1, 2, 3, 8, 17, 82, 96, 201]) {
+        const before = Math.floor((windowSize - 1) / 2);
+        for (const minPoints of [1, 3]) {
+          let reads = 0;
+          const result = createRollingChartSeries(samples, {
+            statistic,
+            minPoints,
+            windowSize,
+            accessor: (sample) => {
+              reads++;
+              return sample.y;
+            },
+          });
+          expect(reads).toBe(samples.length);
+          const expected = values.map((_, i) => {
+            const window = values
+              .slice(Math.max(0, i - before), i - before + windowSize)
+              .filter((value) => value !== null);
+            if (window.length < minPoints) return null;
+            if (statistic === "min") return Math.min(...window);
+            if (statistic === "max") return Math.max(...window);
+            const sum = window.reduce((a, b) => a + b, 0);
+            return statistic === "sum" ? sum : sum / window.length;
+          });
+          expect(result.map((point) => point.value)).toEqual(expected);
+        }
+      }
+    }
+  });
+
   test("creates absolute and percent deltas with null and zero guards", () => {
     const samples = createSamples([10, 15, null, 0, 5]);
 

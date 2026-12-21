@@ -470,6 +470,18 @@ const definitions = getChartValueModeDefinitions(["average", "count", "max"]);
   medians, percentile lines, and latency-style dashboards. `p10` and `p25` are
   also available when explicitly requested for band and box-plot helpers.
 
+## Rolling statistics
+
+Use `createRollingChartSeries(samples, { windowSize: 24, statistic: "max" })`
+for a centered peak or choose `"min"`, `"sum"`, or `"average"` (the default).
+Even windows include one more sample on the right. Edges clip to the available
+series. Nulls occupy positions but do not count toward `minPoints`.
+
+The accessor runs once per sample. Overlapping windows reuse partial results.
+Compensated sums can differ from a naive left-to-right sum, especially when
+large values cancel. If a partial sum overflows, the affected window is
+recomputed in input order.
+
 ## Distribution and grouped charts
 
 Use the advanced index methods when a viewport needs distribution, heatmap,
