@@ -111,17 +111,70 @@ export function createRollingChartSeries<TProperties>(
   const values = samples.map((sample) => getChartSampleValue(sample, options.accessor));
   const statistic = options.statistic ?? "average";
 
-  return samples.map((sample, sampleIndex) => {
-    const startIndex = Math.max(0, sampleIndex - before);
-    const endIndex = Math.min(samples.length - 1, sampleIndex + after);
-    const windowValues = values
-      .slice(startIndex, endIndex + 1)
-      .filter((value): value is number => value !== null);
+  const additive = statistic === "sum" || statistic === "average";
+  const combine = statistic === "min" ? Math.min : statistic === "max" ? Math.max : add;
+  const identity = statistic === "min" ? Infinity : statistic === "max" ? -Infinity : 0;
 
-    return createDerivedPoint(
-      sample,
-      windowValues.length >= minPoints ? readRollingStatistic(windowValues, statistic) : null,
-    );
+  // [start, split) shrinks from the left. Cache its suffixes in reverse order.
+  // [split, end) grows on the right. Fold it into the suffixes only when the
+  // left block empties. Each value participates in at most two passes, without
+  // subtracting expired values from a rounded sum.
+  const suffixes: number[] = [];
+  const corrections: number[] = [];
+  let start = 0;
+  let split = 0;
+  let end = 0;
+  let right = identity;
+  let rightCorrection = 0;
+  let count = 0;
+
+  return samples.map((sample, index) => {
+    const limit = Math.min(samples.length, index + after + 1);
+    while (end < limit) {
+      const value = values[end++];
+      if (value !== null) {
+        const next = combine(right, value);
+        if (additive) rightCorrection += additionError(right, value, next);
+        right = next;
+        count++;
+      }
+    }
+
+    if (start < index - before) {
+      if (start === split) {
+        split = end;
+        let suffix = identity;
+        let correction = 0;
+        for (let i = split - 1; i > start; i--) {
+          const value = values[i] ?? identity;
+          const next = combine(value, suffix);
+          if (additive) {
+            correction += additionError(value, suffix, next);
+            corrections[split - i - 1] = correction;
+          }
+          suffix = next;
+          suffixes[split - i - 1] = suffix;
+        }
+        right = identity;
+        rightCorrection = 0;
+      }
+      if (values[start++] !== null) count--;
+    }
+
+    if (!(count >= minPoints)) return createDerivedPoint(sample, null);
+    const offset = split - start - 1;
+    const left = offset >= 0 ? suffixes[offset] : identity;
+    let total = combine(left, right);
+    if (additive) {
+      const leftCorrection = offset >= 0 ? corrections[offset] : 0;
+      total += leftCorrection + rightCorrection + additionError(left, right, total);
+      // A suffix can overflow in reverse order even when the forward sum is finite.
+      if (!Number.isFinite(total)) {
+        total = 0;
+        for (let i = start; i < end; i++) total += values[i] ?? 0;
+      }
+    }
+    return createDerivedPoint(sample, statistic === "average" ? total / count : total);
   });
 }
 
@@ -296,17 +349,15 @@ function createThresholdAnnotation<TProperties>(
   };
 }
 
-function readRollingStatistic(values: number[], statistic: ChartRollingStatistic): number {
-  switch (statistic) {
-    case "average":
-      return values.reduce((total, value) => total + value, 0) / values.length;
-    case "max":
-      return Math.max(...values);
-    case "min":
-      return Math.min(...values);
-    case "sum":
-      return values.reduce((total, value) => total + value, 0);
-  }
+// Neumaier compensation keeps the low-order part when magnitudes differ.
+// Do not turn overflow into NaN by subtracting an infinite partial sum.
+function additionError(left: number, right: number, sum: number): number {
+  if (!Number.isFinite(sum)) return 0;
+  return Math.abs(left) >= Math.abs(right) ? left - sum + right : right - sum + left;
+}
+
+function add(left: number, right: number): number {
+  return left + right;
 }
 
 function normalizeAnalyticsValue(value: number | null | undefined): number | null {

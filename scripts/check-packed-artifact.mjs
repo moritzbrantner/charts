@@ -24,7 +24,13 @@ try {
       stdio: ["ignore", "pipe", "inherit"],
     }),
   );
-  const tarball = path.join(tempDir, path.basename(packed[0]?.filename ?? ""));
+  // npm 12 keys the report by package name. Older versions return an array.
+  const entries = Object.values(packed);
+  const filename = entries[0]?.filename;
+  if (entries.length !== 1 || typeof filename !== "string" || !filename.endsWith(".tgz")) {
+    throw new Error("Expected one tarball in the npm pack report.");
+  }
+  const tarball = path.join(tempDir, path.basename(filename));
   const extractDir = path.join(tempDir, "extract");
   const packageDir = path.join(extractDir, "package");
 
