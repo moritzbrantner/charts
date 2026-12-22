@@ -2,6 +2,7 @@ import {
   ChartEmptyState,
   formatCompactNumber,
   formatNullableNumber,
+  getScaleSpan,
   joinClassNames,
   renderChartSvgLegend,
 } from "./shared";
@@ -52,7 +53,7 @@ export function ChartCalendarHeatmapSvg<TProperties = Record<string, unknown>>({
       ? Math.max(...values)
       : null
     : data.summary.maxValue;
-  const valueSpan = maxValue !== null && minValue !== null ? Math.max(1, maxValue - minValue) : 1;
+  const valueSpan = maxValue !== null && minValue !== null ? getScaleSpan(minValue, maxValue) : 1;
   const resolvedLegend =
     legend === undefined
       ? [

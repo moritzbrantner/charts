@@ -1,6 +1,6 @@
 import { collectDensityMetricKeys, sumDensityMetrics } from "../data-density";
 
-import { normalizeGroupKey } from "./layouts";
+import { createUniqueGroupKeys } from "./layouts";
 import { getChartDensityValue } from "./render-data";
 import {
   clampInteger,
@@ -331,7 +331,7 @@ export function createPointStoreGroupedChartSeries<TProperties>(
   const selectedPoints = getPointsInXDomain(store.points, xDomain);
   const groups = new Map<
     string,
-    { key: string; label: string; points: Array<IndexedChartSeriesPoint<TProperties>> }
+    { label: string; points: Array<IndexedChartSeriesPoint<TProperties>> }
   >();
 
   for (const point of selectedPoints) {
@@ -342,15 +342,17 @@ export function createPointStoreGroupedChartSeries<TProperties>(
     }
 
     const label = String(groupValue);
-    const group = groups.get(label) ?? { key: normalizeGroupKey(label), label, points: [] };
+    const group = groups.get(label) ?? { label, points: [] };
 
     group.points.push(point);
     groups.set(label, group);
   }
 
-  const sortedGroups = Array.from(groups.values()).sort((left, right) =>
-    comparePointGroups(left, right, query.sortGroupsBy ?? "count"),
-  );
+  const groupKeys = createUniqueGroupKeys(groups.keys());
+  const sortedGroups = Array.from(groups.values(), (group) => ({
+    ...group,
+    key: groupKeys.get(group.label)!,
+  })).sort((left, right) => comparePointGroups(left, right, query.sortGroupsBy ?? "count"));
   const selectedGroups = sortedGroups.slice(0, maxGroups);
   const otherGroups = sortedGroups.slice(maxGroups);
 
@@ -358,7 +360,8 @@ export function createPointStoreGroupedChartSeries<TProperties>(
     selectedGroups.push({
       key: "__other",
       label: "Other",
-      points: otherGroups.flatMap((group) => group.points),
+      // Stores are sorted by x; first/last points and domain lookups rely on it.
+      points: otherGroups.flatMap((group) => group.points).sort((left, right) => left.x - right.x),
     });
   }
 

@@ -259,7 +259,7 @@ function createWasmBinnedSeries<TProperties>(
     lastPoint: null,
     metrics: Object.fromEntries(metricKeys.map((key) => [key, 0])),
   }));
-  const width = (xDomain[1] - xDomain[0]) / targetBinCount;
+  const width = getChartBinWidth(xDomain, targetBinCount);
 
   for (const point of points) {
     if (point.x < xDomain[0] || point.x > xDomain[1]) {
@@ -415,7 +415,7 @@ function populateWasmPercentiles<TProperties>(
 
   const xDomain = normalizeChartDomain(query.xDomain);
   const binCount = clampInteger(query.targetBinCount, 1, 100_000);
-  const width = (xDomain[1] - xDomain[0]) / binCount;
+  const width = getChartBinWidth(xDomain, binCount);
   const valuesByBin: number[][] = Array.from({ length: binCount }, () => []);
 
   for (const point of points) {

@@ -541,6 +541,28 @@ export function normalizeGroupKey(label: string) {
   );
 }
 
+/**
+ * Keys for distinct labels. Labels such as "C" and "C++" normalize to the same
+ * key; the first in code-unit order keeps it and the others append their code
+ * points, so a key does not depend on how the groups are sorted.
+ */
+export function createUniqueGroupKeys(labels: Iterable<string>): Map<string, string> {
+  const keysByLabel = new Map<string, string>();
+  const usedKeys = new Set<string>();
+
+  for (const label of Array.from(new Set(labels)).sort()) {
+    const key = normalizeGroupKey(label);
+    const uniqueKey = usedKeys.has(key)
+      ? `${key}_${Array.from(label, (character) => character.codePointAt(0)!.toString(36)).join("_")}`
+      : key;
+
+    usedKeys.add(key);
+    keysByLabel.set(label, uniqueKey);
+  }
+
+  return keysByLabel;
+}
+
 export function createChartTreemapLayout<TPayload = unknown>(
   root: ChartHierarchyNode<TPayload>,
   options: {

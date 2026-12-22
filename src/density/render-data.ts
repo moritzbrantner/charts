@@ -1,7 +1,7 @@
 import { collectDensityMetricKeys, createDensityViewportSummary } from "../data-density";
 import { createCompactNumberFormatter } from "../internal/compact-number-format";
 
-import { normalizeGroupKey } from "./layouts";
+import { createUniqueGroupKeys, normalizeGroupKey } from "./layouts";
 import {
   clampInteger,
   createZeroMetricRecord,
@@ -209,20 +209,36 @@ export function createGroupedChartRenderData<TProperties>(
     };
   }
 
-  const baseData = createChartRenderData(firstGroup.series.samples, {
-    gapBehavior: options.gapBehavior,
-    xLabel: options.xLabel,
-  });
+  const { gapBehavior = "preserve" } = options;
+  const zeroFill = gapBehavior === "zero-fill";
   const keyPrefix = options.keyPrefix ?? "";
   const groupLookups = grouped.groups.map((group) => ({
     key: `${keyPrefix}${group.key}`,
     samplesByIndex: indexFirstByIndex(group.series.samples),
   }));
+  // A bin is a gap only when no group has a value there.
+  const isGap = ({ index }: { index: number }) =>
+    groupLookups.every(({ samplesByIndex }) => (samplesByIndex.get(index)?.y ?? null) === null);
+  const { samples } = firstGroup.series;
+  const baseData: ChartRenderData<TProperties> = {
+    annotations:
+      gapBehavior === "connect"
+        ? getChartGapAnnotations(
+            samples.map((sample) => ({ ...sample, y: isGap(sample) ? null : 0 })),
+          )
+        : [],
+    rows: createChartRenderData(
+      gapBehavior === "connect" || gapBehavior === "drop"
+        ? samples.filter((sample) => !isGap(sample))
+        : samples,
+      { gapBehavior: zeroFill ? "zero-fill" : "preserve", xLabel: options.xLabel },
+    ).rows,
+  };
 
   for (const row of baseData.rows) {
     const rawValues = groupLookups.map(({ key, samplesByIndex }) => ({
       key,
-      value: samplesByIndex.get(row.index)?.y ?? null,
+      value: normalizeRenderValue(samplesByIndex.get(row.index)?.y ?? null, zeroFill),
     }));
     const total = rawValues.reduce((sum, item) => sum + (item.value ?? 0), 0);
 
@@ -393,6 +409,14 @@ export function createChartCalendarHeatmapData<TProperties>(
     ? normalizedPoints.filter((point) => point.x >= xDomain[0] && point.x <= xDomain[1])
     : normalizedPoints;
   const startOfDay = options.startOfDay ?? ((x: number) => Math.floor(x / dayMs) * dayMs);
+  // Local days last 23 or 25 hours when the clock changes, so ask startOfDay for
+  // the boundary instead of adding a fixed day length.
+  const nextDayStart = (dayStart: number) => {
+    const fixed = dayStart + dayMs;
+    const next = options.startOfDay ? startOfDay(fixed + dayMs / 2) : fixed;
+
+    return Math.abs(next - fixed) < dayMs / 4 ? next : fixed;
+  };
   let pointDayMin = Number.POSITIVE_INFINITY;
   let pointDayMax = Number.NEGATIVE_INFINITY;
 
@@ -421,12 +445,21 @@ export function createChartCalendarHeatmapData<TProperties>(
   const dayLookup = new Map<number, MutableCalendarHeatmapDatum<TProperties>>();
 
   if (includeEmptyDays) {
-    const dayCount = Math.max(0, Math.floor((lastDayStart - firstDayStart) / dayMs) + 1);
+    let x0 = firstDayStart;
 
-    for (let index = 0; index < dayCount; index += 1) {
-      const x0 = firstDayStart + index * dayMs;
+    while (x0 <= lastDayStart) {
+      const x1 = nextDayStart(x0);
 
-      dayLookup.set(x0, createCalendarHeatmapDatum(index, x0, dayMs, firstDayStart, metricKeys));
+      dayLookup.set(
+        x0,
+        createCalendarHeatmapDatum(dayLookup.size, x0, x1, dayMs, firstDayStart, metricKeys),
+      );
+
+      if (!(x1 > x0)) {
+        break;
+      }
+
+      x0 = x1;
     }
   }
 
@@ -443,6 +476,7 @@ export function createChartCalendarHeatmapData<TProperties>(
       datum = createCalendarHeatmapDatum(
         dayLookup.size,
         dayStart,
+        nextDayStart(dayStart),
         dayMs,
         firstDayStart,
         metricKeys,
@@ -520,7 +554,6 @@ export function createChartRidgelineData<TProperties>(
   const groups = new Map<
     string,
     {
-      key: string;
       label: string;
       points: Array<{ point: IndexedChartSeriesPoint<TProperties>; value: number }>;
     }
@@ -533,19 +566,18 @@ export function createChartRidgelineData<TProperties>(
 
     const rawGroup = getRidgelineGroupValue(item.point, options.groupBy);
     const label =
-      rawGroup === null || rawGroup === undefined || rawGroup === "" ? "Unknown" : rawGroup;
-    const key = normalizeGroupKey(String(label));
-    const group = groups.get(key) ?? {
-      key,
-      label: String(label),
-      points: [],
-    };
+      rawGroup === null || rawGroup === undefined || rawGroup === "" ? "Unknown" : String(rawGroup);
+    const group = groups.get(label) ?? { label, points: [] };
 
     group.points.push(item);
-    groups.set(key, group);
+    groups.set(label, group);
   }
 
-  const sortedGroups = Array.from(groups.values()).sort(
+  const groupKeys = createUniqueGroupKeys(groups.keys());
+  const sortedGroups = Array.from(groups.values(), (group) => ({
+    ...group,
+    key: groupKeys.get(group.label)!,
+  })).sort(
     (left, right) =>
       right.points.length - left.points.length || left.label.localeCompare(right.label),
   );
@@ -747,18 +779,20 @@ type MutableCalendarHeatmapDatum<TProperties> = ChartCalendarHeatmapDatum<TPrope
 function createCalendarHeatmapDatum<TProperties>(
   index: number,
   x0: number,
+  x1: number,
   dayMs: number,
   firstDayStart: number,
   metricKeys: string[],
 ): MutableCalendarHeatmapDatum<TProperties> {
-  const day = Math.floor(x0 / dayMs);
-  const firstDay = Math.floor(firstDayStart / dayMs);
+  const day = getCalendarDay(x0, dayMs);
+  const firstDay = getCalendarDay(firstDayStart, dayMs);
   const date = new Date(x0);
 
   return {
     date,
     day,
-    dayOfWeek: dayMs === 86_400_000 ? date.getUTCDay() : modulo(day, 7),
+    // 1970-01-01 was a Thursday.
+    dayOfWeek: modulo(dayMs === 86_400_000 ? day + 4 : day, 7),
     firstPoint: null,
     id: `day-${x0}`,
     index,
@@ -770,8 +804,16 @@ function createCalendarHeatmapDatum<TProperties>(
     valueSum: 0,
     week: Math.floor((day - firstDay) / 7),
     x0,
-    x1: x0 + dayMs,
+    x1,
   };
+}
+
+/**
+ * Calendar day number of a day start. Local midnight falls between 10:00 UTC on
+ * the same date (UTC-10) and 11:00 UTC on the previous one (UTC+13).
+ */
+function getCalendarDay(dayStart: number, dayMs: number) {
+  return Math.floor((dayStart + (dayMs * 13) / 24) / dayMs);
 }
 
 function createRidgelineBuckets(
