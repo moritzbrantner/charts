@@ -766,6 +766,33 @@ describe("@moritzbrantner/charts", () => {
     );
   });
 
+  test("keeps a single x position in parity once the WASM kernel is loaded", async () => {
+    const points = [
+      { id: "a", metrics: { count: 1 }, x: 5, y: 2 },
+      { id: "b", metrics: { count: 1 }, x: 5, y: 8 },
+    ];
+
+    await loadChartWasmKernel();
+    const hybrid = createChartDensityIndex(points, { backend: "hybrid-js" });
+    const wasm = createChartDensityIndex(points, { backend: "wasm-index" });
+
+    for (const includeEmptyBins of [false, true]) {
+      for (const valueMode of ["average", "p50"] as const) {
+        const query = {
+          includeEmptyBins,
+          targetBinCount: 3,
+          valueMode,
+          xDomain: [5, 5] as [number, number],
+        };
+
+        expect(wasm.getChartSeries(query)).toMatchObject({
+          samples: hybrid.getChartSeries(query).samples,
+          summary: { pointCount: 2 },
+        });
+      }
+    }
+  });
+
   test("keeps histogram and heatmap queries in parity across backends", async () => {
     const points = Array.from({ length: 60 }, (_, pointIndex) => ({
       id: `point-${pointIndex}`,

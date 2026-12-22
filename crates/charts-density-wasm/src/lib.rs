@@ -40,15 +40,20 @@ pub fn aggregate_density_bins(
     domain_max: f64,
     bin_count: usize,
 ) -> Result<JsValue, JsValue> {
-    if !domain_min.is_finite() || !domain_max.is_finite() || domain_max <= domain_min {
-        return Err(JsValue::from_str("density domain must be finite and increasing"));
+    if !domain_min.is_finite() || !domain_max.is_finite() || domain_max < domain_min {
+        return Err(JsValue::from_str("density domain must be finite and non-decreasing"));
     }
     if bin_count == 0 {
         return Err(JsValue::from_str("bin_count must be greater than zero"));
     }
 
     let point_count = x.len().min(y.len());
-    let width = (domain_max - domain_min) / bin_count as f64;
+    // A single x position is a valid domain; it falls into the first bin, as in TypeScript.
+    let width = if domain_max > domain_min {
+        (domain_max - domain_min) / bin_count as f64
+    } else {
+        1.0
+    };
     let mut counts = vec![0usize; bin_count];
     let mut sums = vec![0.0f64; bin_count];
     let mut mins = vec![f64::INFINITY; bin_count];
