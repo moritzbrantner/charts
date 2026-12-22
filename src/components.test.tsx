@@ -216,6 +216,32 @@ describe("@moritzbrantner/charts", () => {
     });
   });
 
+  test("validates the log scale against the data when a manual range returns to auto", () => {
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <LineChart width={400} height={260} data={[{ average: -20 }, { average: 80 }]}>
+        <YAxis width={60} />
+        <Line dataKey="average" dot={false} isAnimationActive={false} />
+        <ChartAxisTransformMenu
+          axis="y"
+          dataDomain={[-20, 80]}
+          onValueChange={onValueChange}
+          value={{ domain: [1, 80], scale: "log" }}
+        />
+      </LineChart>,
+    );
+
+    fireChartInteractionEvent(
+      container.querySelector("[data-chart-axis-transform-trigger='y']")!,
+      "contextmenu",
+      80,
+      80,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Auto" }));
+
+    expect(onValueChange).toHaveBeenCalledWith({ domain: null, scale: "linear" });
+  });
+
   test("renders default value modes and selects a mode", () => {
     const onValueChange = vi.fn();
 
@@ -1253,6 +1279,84 @@ describe("@moritzbrantner/charts", () => {
     );
 
     expect(container.querySelector("[data-chart-sample-interaction-overlay]")).toBeNull();
+  });
+
+  test("scales charts to value and x domains narrower than one", () => {
+    const index = createChartDensityIndex([
+      { x: 0, y: 0.1 },
+      { x: 0.25, y: 0.3 },
+      { x: 0.5, y: 0.2 },
+    ]);
+    const { samples } = index.getChartSeries({ targetBinCount: 3, xDomain: [0, 0.5] });
+    const minimap = render(
+      <ChartDomainMinimap
+        domain={[0.1, 0.2]}
+        fullDomain={[0, 0.5]}
+        samples={samples}
+        onDomainChange={vi.fn()}
+      />,
+    );
+    const selection = minimap.container.querySelector("rect[y='3']")!;
+
+    expect(Number(selection.getAttribute("x"))).toBeCloseTo(20);
+    expect(Number(selection.getAttribute("width"))).toBeCloseTo(20);
+
+    const sparkline = render(<ChartSampleSparkline samples={samples} domain={[0, 0.5]} />);
+    const plotted = sparkline.container
+      .querySelectorAll("polyline")[1]!
+      .getAttribute("points")!
+      .split(" ")
+      .map((point) => point.split(",").map(Number));
+
+    expect(plotted[1]![0]).toBeCloseTo(50);
+    expect(plotted.map(([, y]) => Math.round(y!))).toEqual([92, 8, 50]);
+
+    const boxPlot = render(
+      <ChartBoxPlotSvg
+        data={[
+          {
+            index: 0,
+            label: "A",
+            lowerWhisker: 0.1,
+            max: 0.3,
+            median: 0.2,
+            min: 0.1,
+            q1: 0.15,
+            q3: 0.25,
+            sample: samples[0]!,
+            upperWhisker: 0.3,
+            x: 0,
+            x0: 0,
+            x1: 1,
+          },
+        ]}
+      />,
+    );
+    const lineYs = Array.from(boxPlot.container.querySelectorAll("line"), (line) =>
+      Number(line.getAttribute("y1")),
+    );
+
+    // The upper whisker reaches the maximum tick at the top of the plot.
+    expect(lineYs.filter((y) => Math.abs(y - 8) < 1e-6).length).toBeGreaterThan(1);
+
+    const calendar = render(
+      <ChartCalendarHeatmapSvg
+        data={createChartCalendarHeatmapData(
+          [
+            { x: 0, y: 0.1 },
+            { x: 24, y: 0.3 },
+          ],
+          { dayMs: 24 },
+        )}
+      />,
+    );
+    const opacities = Array.from(
+      calendar.container.querySelectorAll("[data-chart-calendar-day]"),
+      (day) => Number(day.getAttribute("fill-opacity")),
+    );
+
+    expect(opacities[0]).toBeCloseTo(0.18);
+    expect(opacities[1]).toBeCloseTo(0.9);
   });
 
   test("renders a minimap and selects a chart domain by dragging", () => {

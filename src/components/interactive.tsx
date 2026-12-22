@@ -21,6 +21,7 @@ import {
   getMinimapYBounds,
   getNearestSample,
   getPrimaryMetric,
+  getScaleSpan,
   hashString,
   isNonEmptyChartSample,
   joinClassNames,
@@ -69,8 +70,8 @@ export function ChartSampleSparkline<TProperties = Record<string, unknown>>({
 
   const minY = Math.min(...values.map((sample) => sample.y ?? 0));
   const maxY = Math.max(...values.map((sample) => sample.y ?? 0));
-  const spread = Math.max(1, maxY - minY);
-  const domainSpread = Math.max(1, domain[1] - domain[0]);
+  const spread = getScaleSpan(minY, maxY);
+  const domainSpread = getScaleSpan(domain[0], domain[1]);
   const plottedSamples = values.map((sample) => {
     const x = ((sample.x - domain[0]) / domainSpread) * 100;
     const y = 92 - (((sample.y ?? minY) - minY) / spread) * 84;
@@ -388,7 +389,7 @@ export function ChartDomainMinimap<TProperties = Record<string, unknown>>({
   const frameIdRef = useRef<number | null>(null);
   const [previewDomain, setPreviewDomain] = useState<[number, number] | null>(null);
   const values = useMemo(() => samples.filter((sample) => sample.y !== null), [samples]);
-  const fullSpan = Math.max(1, fullDomain[1] - fullDomain[0]);
+  const fullSpan = getScaleSpan(fullDomain[0], fullDomain[1]);
   const resolvedMinSpan = Math.max(minSpan ?? fullSpan / 100, fullSpan / 1000);
   const resolvedMinSpanRef = useRef(resolvedMinSpan);
   const visibleDomain = previewDomain ?? domain;
@@ -396,7 +397,7 @@ export function ChartDomainMinimap<TProperties = Record<string, unknown>>({
   const selectedRight = clamp(((visibleDomain[1] - fullDomain[0]) / fullSpan) * 100, 0, 100);
   const selectedWidth = Math.max(0, selectedRight - selectedLeft);
   const { maxY, minY } = useMemo(() => getMinimapYBounds(values), [values]);
-  const spread = useMemo(() => Math.max(1, maxY - minY), [maxY, minY]);
+  const spread = getScaleSpan(minY, maxY);
   const points = useMemo(
     () =>
       values
