@@ -3,6 +3,7 @@ import { Fragment } from "react";
 import {
   createChartSvgTicks,
   formatNullableNumber,
+  getScaleSpan,
   joinClassNames,
   renderChartSvgLegend,
   resolveChartSvgAxis,
@@ -49,7 +50,7 @@ export function ChartBoxPlotSvg<TProperties = Record<string, unknown>>({
   );
   const minValue = Math.min(...allValues);
   const maxValue = Math.max(...allValues);
-  const span = Math.max(1, maxValue - minValue);
+  const span = getScaleSpan(minValue, maxValue);
   const resolvedXAxis = resolveChartSvgAxis(xAxis);
   const resolvedYAxis = resolveChartSvgAxis(yAxis, (value) => formatValue(value));
   const plot = {
