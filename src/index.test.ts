@@ -92,12 +92,50 @@ describe("@moritzbrantner/charts", () => {
       })),
       { backend: "hybrid-js" },
     );
-    const series = index.getChartPoints({ maxPoints: 3, xDomain: [2, 8] });
+    const series = index.getChartPoints({ maxPoints: 3, sampling: "stride", xDomain: [2, 8] });
 
     expect(series.summary.pointCount).toBe(7);
     expect(series.summary.sampledPointCount).toBe(3);
     expect(series.summary.metrics.count).toBe(7);
     expect(series.points.map((point) => point.id)).toEqual(["point-2", "point-4", "point-6"]);
+  });
+
+  test("sampled chart points keep the ends and every bucket's extremes within the budget", () => {
+    const points = Array.from({ length: 100_000 }, (_, x) => ({
+      x,
+      y: x === 12_345 ? 1_000 : x === 67_891 ? -1_000 : Math.sin(x / 500),
+    }));
+    const index = createChartDensityIndex(points, { backend: "hybrid-js" });
+
+    for (const maxPoints of [4, 5, 100, 2_000, 99_999]) {
+      const { points: sampled } = index.getChartPoints({ maxPoints });
+      const xs = sampled.map((point) => point.x);
+
+      expect(sampled.length).toBeLessThanOrEqual(maxPoints);
+      expect(sampled.length).toBeGreaterThanOrEqual(maxPoints - 1);
+      expect(xs).toEqual(Array.from(new Set(xs)).sort((left, right) => left - right));
+      expect([xs[0], xs.at(-1)]).toEqual([0, 99_999]);
+      expect(xs).toEqual(expect.arrayContaining([12_345, 67_891]));
+    }
+
+    const readXs = (maxPoints: number, xDomain?: [number, number]) =>
+      index.getChartPoints({ maxPoints, xDomain }).points.map((point) => point.x);
+
+    expect(readXs(1)).toEqual([0]);
+    expect(readXs(2)).toEqual([0, 99_999]);
+    expect(readXs(3, [0, 20_000])).toEqual([0, 12_345, 20_000]);
+    expect(readXs(3, [50_000, 99_999])).toEqual([50_000, 67_891, 99_999]);
+
+    const flat = createChartDensityIndex(
+      points.map(({ x }) => ({ x, y: 1 })),
+      { backend: "hybrid-js" },
+    );
+
+    expect(flat.getChartPoints({ maxPoints: 100 }).points).toHaveLength(100);
+    // Scatter keeps evenly spaced points unless asked otherwise.
+    expect(index.getScatter({ maxPoints: 4 }).points.map((point) => point.x)).toEqual([
+      0, 25_000, 50_000, 75_000,
+    ]);
   });
 
   test("creates scatter points with y filtering and bubble sizing", () => {

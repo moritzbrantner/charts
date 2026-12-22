@@ -517,6 +517,10 @@ const scatter = index.getScatter({
 });
 ```
 
+`getChartPoints` keeps the first and last point and each bucket's lowest and highest
+point when it samples down to `maxPoints`, so spikes stay visible. Scatter queries keep
+evenly spaced points. Pass `sampling: "extrema"` or `sampling: "stride"` to choose.
+
 Percentile-enriched series power median lines, interquartile bands, and box
 plots. Separate layout helpers cover waterfall, funnel, treemap, and sunburst
 views:
