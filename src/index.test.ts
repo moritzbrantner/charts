@@ -1001,6 +1001,29 @@ describe("@moritzbrantner/charts", () => {
     expect(data.days[0]?.value).toBe(4);
   });
 
+  test("calendar heatmap keeps one cell per local day across daylight saving changes", () => {
+    const hour = 3_600_000;
+    const dayMs = 24 * hour;
+    // Europe/Berlin: UTC+1, UTC+2 from 2026-03-29T01:00Z.
+    const offsetAt = (x: number) => (x >= Date.UTC(2026, 2, 29, 1) ? 2 : 1) * hour;
+    const startOfDay = (x: number) => {
+      const localMidnight = Math.floor((x + offsetAt(x)) / dayMs) * dayMs;
+
+      return localMidnight - offsetAt(localMidnight - hour);
+    };
+    const localMidnights = [28, 29, 30, 31].map((day) => startOfDay(Date.UTC(2026, 2, day, 10)));
+    const data = createChartCalendarHeatmapData(
+      [28, 29, 30, 31].map((day) => ({ x: Date.UTC(2026, 2, day, 10), y: day })),
+      { startOfDay, xDomain: [localMidnights[0]!, Date.UTC(2026, 2, 31, 22)] },
+    );
+
+    expect(data.days.map((day) => day.x0)).toEqual(localMidnights);
+    expect(data.days.map((day) => day.value)).toEqual([28, 29, 30, 31]);
+    expect(data.days.map((day) => (day.x1 - day.x0) / hour)).toEqual([24, 23, 24, 24]);
+    // Saturday 28 March to Tuesday 31 March.
+    expect(data.days.map((day) => day.dayOfWeek)).toEqual([6, 0, 1, 2]);
+  });
+
   test("calendar heatmap handles 300,000 points in one day", () => {
     const points = Array.from({ length: 300_000 }, (_, index) => ({ x: index, y: index % 7 }));
     const data = createChartCalendarHeatmapData(points, { dayMs: 300_000 });
@@ -1055,6 +1078,57 @@ describe("@moritzbrantner/charts", () => {
 
     expect(data.groups.map((group) => group.groupId)).toEqual(["a", "__other"]);
     expect(data.groups.map((group) => group.pointCount)).toEqual([2, 2]);
+  });
+
+  test("keeps groups apart when their labels normalize to the same key", () => {
+    const languages = ["C#", "C", "C++", "東京", "大阪"];
+    const points = languages.map((language, index) => ({
+      properties: { language },
+      x: index,
+      y: index + 1,
+    }));
+    const grouped = createChartDensityIndex(points, {
+      backend: "hybrid-js",
+    }).getGroupedChartSeries({
+      groupBy: { property: "language" },
+      targetBinCount: 1,
+      valueMode: "sum",
+      xDomain: [0, 4],
+    });
+    const [row] = createGroupedChartRenderData(grouped).rows;
+
+    expect(
+      Object.fromEntries(grouped.groups.map((group) => [group.label, row?.[group.key]])),
+    ).toEqual({ C: 2, "C#": 1, "C++": 3, 大阪: 5, 東京: 4 });
+    expect(grouped.groups.find((group) => group.label === "C")?.key).toBe("c");
+
+    const ridgeline = createChartRidgelineData(points, {
+      bucketCount: 2,
+      groupBy: { property: "language" },
+    });
+
+    expect(ridgeline.groups.map((group) => group.pointCount)).toEqual([1, 1, 1, 1, 1]);
+    expect(new Set(ridgeline.groups.map((group) => group.groupId)).size).toBe(5);
+  });
+
+  test("keeps the merged other group in x order", () => {
+    const grouped = createChartDensityIndex(
+      [
+        { id: "a", properties: { plan: "a" }, x: 0, y: 1 },
+        { id: "a2", properties: { plan: "a" }, x: 1, y: 1 },
+        { id: "b", properties: { plan: "b" }, x: 9, y: 1 },
+        { id: "c", properties: { plan: "c" }, x: 2, y: 1 },
+      ],
+      { backend: "hybrid-js" },
+    ).getGroupedChartSeries({
+      groupBy: { property: "plan" },
+      maxGroups: 1,
+      targetBinCount: 1,
+      xDomain: [0, 10],
+    });
+    const other = grouped.groups[1]?.series.samples[0];
+
+    expect([other?.firstPoint?.id, other?.lastPoint?.id]).toEqual(["c", "b"]);
   });
 
   test("ridgeline handles 300,000 finite values", () => {
