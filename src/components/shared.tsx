@@ -329,6 +329,11 @@ export function getNumericDomain(values: number[]): [number, number] {
   return min === max ? [min - 1, max + 1] : [min, max];
 }
 
+/** Divisor for scaling into a range. Only an empty range falls back to 1. */
+export function getScaleSpan(min: number, max: number) {
+  return max > min ? max - min : 1;
+}
+
 export function getDomainRatio(value: number, domain: [number, number]) {
   const span = domain[1] - domain[0];
 

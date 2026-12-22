@@ -391,9 +391,15 @@ function ChartAxisTransformMenuContent({
     setMenuPosition(null);
   };
   const handleAuto = () => {
+    // Auto drops the manual range, so the data decides whether the scale still fits.
+    const nextStatus = resolveChartAxisTransformStatus({
+      dataDomain: dataDomain ?? value.domain,
+      scale: scaleInput,
+    });
+
     onValueChange({
       domain: null,
-      scale: status.renderScale,
+      scale: nextStatus.renderScale,
     });
     setMinInput(dataDomain ? String(dataDomain[0]) : "");
     setMaxInput(dataDomain ? String(dataDomain[1]) : "");
