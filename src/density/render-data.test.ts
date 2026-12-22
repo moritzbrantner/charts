@@ -44,4 +44,31 @@ describe("indexed render-data lookups", () => {
       [3, 1, 4],
     ]);
   });
+
+  test("grouped gap handling considers every group, not only the first", () => {
+    const grouped = {
+      groups: [
+        { key: "a", series: { samples: [sample(0, 1), sample(1, null), sample(2, null)] } },
+        { key: "b", series: { samples: [sample(0, null), sample(1, 5), sample(2, null)] } },
+      ],
+    } as unknown as ChartGroupedDensitySeries;
+    const read = (gapBehavior: "connect" | "drop" | "preserve" | "zero-fill") =>
+      createGroupedChartRenderData(grouped, { gapBehavior }).rows.map((row) => [row.a, row.b]);
+    const withValues = [
+      [1, null],
+      [null, 5],
+    ];
+
+    expect(read("drop")).toEqual(withValues);
+    expect(read("connect")).toEqual(withValues);
+    expect(read("preserve")).toEqual([...withValues, [null, null]]);
+    expect(read("zero-fill")).toEqual([
+      [1, 0],
+      [0, 5],
+      [0, 0],
+    ]);
+    expect(
+      createGroupedChartRenderData(grouped, { gapBehavior: "connect" }).annotations,
+    ).toMatchObject([{ endIndex: 2, sampleCount: 1, startIndex: 2 }]);
+  });
 });
