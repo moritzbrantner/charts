@@ -30,6 +30,7 @@ import type {
   ChartPercentileMode,
   ChartPointGroupAccessor,
   ChartPointQuery,
+  ChartPointSampling,
   ChartPointSeries,
   ChartPointValueAccessor,
   ChartScatterPoint,
@@ -256,7 +257,7 @@ export function createPointStoreChartPoints<TProperties>(
   const xDomain = query.xDomain ? normalizeChartDomain(query.xDomain) : getPointStoreXDomain(store);
   const selectedPoints = xDomain ? getPointsInXDomain(store.points, xDomain) : store.points;
   const maxPoints = clampInteger(query.maxPoints ?? 2_000, 1, 1_000_000);
-  const sampledPoints = sampleChartPoints(selectedPoints, maxPoints);
+  const sampledPoints = sampleChartPoints(selectedPoints, maxPoints, query.sampling ?? "extrema");
 
   return {
     points: sampledPoints,
@@ -282,7 +283,7 @@ export function createPointStoreScatter<TProperties>(
     xDomain ? getPointsInXDomain(store.points, xDomain) : store.points
   ).filter((point) => !yDomain || (point.y >= yDomain[0] && point.y <= yDomain[1]));
   const maxPoints = clampInteger(query.maxPoints ?? 2_000, 1, 1_000_000);
-  const sampledPoints = sampleChartPoints(selectedPoints, maxPoints);
+  const sampledPoints = sampleChartPoints(selectedPoints, maxPoints, query.sampling ?? "stride");
   const sizeValues = sampledPoints.map((point) =>
     query.sizeAccessor ? getPointAccessorValue(point, query.sizeAccessor) : point.metrics.count,
   );
@@ -861,9 +862,14 @@ export function getPointStoreXDomain<TProperties>(
 export function sampleChartPoints<TProperties>(
   points: Array<IndexedChartSeriesPoint<TProperties>>,
   maxPoints: number,
+  sampling: ChartPointSampling,
 ) {
   if (points.length <= maxPoints) {
     return points;
+  }
+
+  if (sampling === "extrema") {
+    return sampleChartPointExtrema(points, maxPoints);
   }
 
   const step = points.length / maxPoints;
@@ -871,6 +877,60 @@ export function sampleChartPoints<TProperties>(
   return Array.from({ length: maxPoints }, (_, index) => points[Math.floor(index * step)]).filter(
     (point): point is IndexedChartSeriesPoint<TProperties> => Boolean(point),
   );
+}
+
+/**
+ * Requires more points than maxPoints. An odd budget from 5 up leaves one slot
+ * unused, because every bucket contributes a pair.
+ */
+function sampleChartPointExtrema<TProperties>(
+  points: Array<IndexedChartSeriesPoint<TProperties>>,
+  maxPoints: number,
+) {
+  const lastIndex = points.length - 1;
+  const first = points[0];
+  const last = points[lastIndex];
+
+  if (maxPoints === 1) {
+    return [first];
+  }
+
+  const sampled = [first];
+  const bucketCount = Math.max(1, Math.floor((maxPoints - 2) / 2));
+  const bucketSize = (lastIndex - 1) / bucketCount;
+
+  for (let bucket = 0; maxPoints > 2 && bucket < bucketCount; bucket += 1) {
+    const start = 1 + Math.floor(bucket * bucketSize);
+    const end = bucket === bucketCount - 1 ? lastIndex : 1 + Math.floor((bucket + 1) * bucketSize);
+    let minIndex = start;
+    let maxIndex = start;
+
+    // The first lowest and the last highest point, so a flat bucket still yields two.
+    for (let index = start + 1; index < end; index += 1) {
+      const { y } = points[index];
+
+      if (y < points[minIndex].y) {
+        minIndex = index;
+      }
+      if (y >= points[maxIndex].y) {
+        maxIndex = index;
+      }
+    }
+
+    if (maxPoints === 3) {
+      // Room for one extreme only: the one farther from the end points.
+      const rise = points[maxIndex].y - Math.max(first.y, last.y);
+      const drop = Math.min(first.y, last.y) - points[minIndex].y;
+
+      sampled.push(points[drop > rise ? minIndex : maxIndex]);
+    } else {
+      sampled.push(points[Math.min(minIndex, maxIndex)], points[Math.max(minIndex, maxIndex)]);
+    }
+  }
+
+  sampled.push(last);
+
+  return sampled;
 }
 
 export function getScatterRadius(sizeValue: number | null, sizeDomain: [number, number] | null) {

@@ -313,7 +313,12 @@ export type ChartRidgelineData<TProperties = Record<string, unknown>> = {
   };
 };
 
-export type ChartPointSampling = "stride";
+/**
+ * How points are thinned out to `maxPoints`. `extrema` keeps the first and last
+ * point and each bucket's lowest and highest y; `stride` keeps evenly spaced points.
+ * Chart points default to `extrema`, scatter points to `stride`.
+ */
+export type ChartPointSampling = "extrema" | "stride";
 
 export type ChartPointQuery = {
   maxPoints?: number;
