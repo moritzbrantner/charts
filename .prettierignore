@@ -9,6 +9,5 @@ coverage/
 playwright-report/
 test-results/
 storybook-static/
-.conventions/
 bun.lock
 *.tgz
