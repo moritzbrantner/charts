@@ -85,6 +85,47 @@ const rows = createChartRenderData(series.samples, {
 }).rows;
 ```
 
+## Small result charts
+
+Benchmark results and other short series need no density index. The `/plain` entry point
+has a line chart and a bar chart that need only React and their own small stylesheet. They
+render on the server, follow the host's color tokens and work with the keyboard:
+
+```tsx
+import { ChartBars, ChartLines } from "@moritzbrantner/charts/plain";
+import "@moritzbrantner/charts/plain.css";
+
+<ChartLines
+  ariaLabel="Pair checks by objects. The table below has every value."
+  series={[
+    {
+      id: "naive",
+      label: "Naive",
+      points: [
+        { x: 100, y: 4950 },
+        { x: 200, y: 19900 },
+      ],
+    },
+    {
+      id: "grid",
+      label: "Grid",
+      points: [
+        { x: 100, y: 310 },
+        { x: 200, y: 640 },
+      ],
+    },
+  ]}
+  xLabel="Objects"
+  yLabel="Pair checks"
+/>;
+```
+
+`xScale="even"` suits sizes that double and `yScale="log"` values that differ by orders of
+magnitude. Both charts start at zero and throw on negative or missing values.
+
+A bundler that compiles dependencies can also use `src/plain.tsx` directly, without the
+package's install build.
+
 ## Core concepts
 
 - Density index: `createChartDensityIndex` adapts numeric points into a reusable
