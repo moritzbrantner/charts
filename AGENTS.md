@@ -24,3 +24,11 @@ Apply, in order of specificity:
 - Add executable evidence for behavior changes.
 - Keep durable view state controlled/serializable; routing and URL ownership stay in consuming applications.
 - Production chart chrome and primitives are repository-owned and must not import `@moritzbrantner/ui`; examples and Storybook may use it only as a development dependency until their separate decoupling slice.
+
+## Shared conventions
+
+`conventions.json` selects this repository's modules from
+[`coding-agent-conventions`](https://github.com/moritzbrantner/coding-agent-conventions).
+No copy is kept here: read the current rules that cover your change at the source,
+or list them with `coding-tooling conventions resolve`. This file wins where they
+conflict.
