@@ -1,9 +1,19 @@
-/* Colors follow the host theme's tokens when it has them. `light-dark()` follows `color-scheme`. */
+/*
+ * Colors follow the host theme's tokens when it has them. No `light-dark()` here: CSS compilers
+ * replace it with variables that stay undefined when a script sets `color-scheme`.
+ */
 :where(:root) {
-  --charts-series-1: light-dark(#257de0, #338ced);
-  --charts-series-2: light-dark(#f47230, #e76624);
-  --charts-series-3: light-dark(#00b894, #00a888);
-  --charts-series-4: light-dark(#f2a600, #d28e05);
+  --charts-series-1: #257de0;
+  --charts-series-2: #f47230;
+  --charts-series-3: #00b894;
+  --charts-series-4: #f2a600;
+}
+
+:where(.dark, [data-theme="dark"]) {
+  --charts-series-1: #338ced;
+  --charts-series-2: #e76624;
+  --charts-series-3: #00a888;
+  --charts-series-4: #d28e05;
 }
 
 .charts-plain,
