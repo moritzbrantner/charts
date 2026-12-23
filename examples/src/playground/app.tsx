@@ -31,6 +31,7 @@ import {
   SparklineExample,
   ValueModeExamples,
 } from "./example-sections";
+import { LineChartExample } from "./line-chart-example";
 import { ranges } from "./model";
 
 import type { ExampleDataSetId } from "./model";
@@ -170,6 +171,8 @@ export function App() {
                 onValueModeChange={setValueMode}
               />
             </section>
+
+            <LineChartExample />
 
             <DeferredExampleMount testId="value-mode-examples" title="Value modes">
               <ValueModeExamples

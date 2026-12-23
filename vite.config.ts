@@ -41,6 +41,8 @@ export default defineConfig({
   root: path.resolve(rootDir, "examples"),
   resolve: {
     alias: {
+      "@moritzbrantner/charts/plain.css": path.resolve(rootDir, "plain.css"),
+      "@moritzbrantner/charts/plain": path.resolve(rootDir, "src/plain.tsx"),
       "@moritzbrantner/charts": path.resolve(rootDir, "src/index.ts"),
     },
   },
