@@ -1,0 +1,211 @@
+/* Colors follow the host theme's tokens when it has them. `light-dark()` follows `color-scheme`. */
+:where(:root) {
+  --charts-series-1: light-dark(#257de0, #338ced);
+  --charts-series-2: light-dark(#f47230, #e76624);
+  --charts-series-3: light-dark(#00b894, #00a888);
+  --charts-series-4: light-dark(#f2a600, #d28e05);
+}
+
+.charts-plain,
+.charts-plain-bars {
+  --charts-plain-muted: var(--muted-foreground, color-mix(in srgb, currentColor 65%, transparent));
+  --charts-plain-line: var(--border, color-mix(in srgb, currentColor 18%, transparent));
+  --charts-plain-surface: var(--card, Canvas);
+  container-type: inline-size;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  margin: 0;
+  min-width: 0;
+}
+
+.charts-plain {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.charts-plain-bars {
+  list-style: none;
+  padding: 0;
+}
+
+.charts-plain__values {
+  color: var(--charts-plain-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+  gap: 0.25rem 1rem;
+  min-height: 1.25rem;
+}
+
+.charts-plain__key {
+  border-radius: 1px;
+  display: inline-block;
+  height: 3px;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+  width: 0.875rem;
+}
+
+.charts-plain__unit {
+  color: var(--charts-plain-muted);
+  font-size: 0.75rem;
+  margin: 0;
+}
+
+.charts-plain__frame {
+  color: var(--charts-plain-muted);
+  column-gap: 0.625rem;
+  display: grid;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  line-height: 1rem;
+  padding-top: 0.5rem;
+}
+
+/* All labels share one cell, so the column is as wide as the widest of them. */
+.charts-plain__scale,
+.charts-plain__ends {
+  display: grid;
+  grid-template-rows: 0;
+}
+
+.charts-plain__scale > span,
+.charts-plain__ends > span {
+  grid-area: 1 / 1;
+  height: 1rem;
+  margin-top: -0.5rem;
+  position: relative;
+  white-space: nowrap;
+}
+
+.charts-plain__scale > span {
+  text-align: right;
+}
+
+.charts-plain__ends {
+  color: var(--foreground, currentColor);
+  min-width: 0.5rem;
+}
+
+.charts-plain__plot {
+  position: relative;
+}
+
+/* Reaches past the plot so that the first and last points are easy to hit. */
+.charts-plain__reader {
+  cursor: crosshair;
+  inset: -8px;
+  position: absolute;
+  touch-action: pan-y;
+}
+
+.charts-plain__reader:focus-visible {
+  outline: 2px solid var(--ring, currentColor);
+  outline-offset: -5px;
+}
+
+.charts-plain__plot svg {
+  display: block;
+  height: 100%;
+  inset: 0;
+  overflow: visible;
+  position: absolute;
+  width: 100%;
+}
+
+.charts-plain__grid {
+  border-top: 1px solid var(--charts-plain-line);
+  left: 0;
+  position: absolute;
+  right: 0;
+}
+
+.charts-plain__cursor {
+  border-left: 1px solid var(--charts-plain-muted);
+  bottom: 0;
+  position: absolute;
+  top: 0;
+}
+
+.charts-plain__point {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--charts-plain-surface);
+  height: 8px;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 8px;
+}
+
+.charts-plain__sizes {
+  grid-column: 2;
+  height: 1rem;
+  margin-top: 0.625rem;
+  position: relative;
+}
+
+.charts-plain__sizes > span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.charts-plain__size-label {
+  grid-column: 2;
+  margin: 0.25rem 0 0;
+  text-align: center;
+}
+
+.charts-plain__values strong {
+  color: var(--foreground, currentColor);
+  font-weight: 600;
+}
+
+.charts-plain-bars {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.charts-plain-bars > li {
+  align-items: center;
+  column-gap: 1rem;
+  display: grid;
+  grid-template-columns: var(--charts-label-width, 13rem) minmax(0, 1fr);
+  row-gap: 0.125rem;
+}
+
+.charts-plain-bars__track {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.charts-plain-bars__bar {
+  border-radius: 0 4px 4px 0;
+  flex: none;
+  height: 0.875rem;
+  width: calc((100% - var(--charts-value-width, 6rem)) * var(--charts-share));
+}
+
+.charts-plain-bars__value {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@container (max-width: 30rem) {
+  .charts-plain__size--wide {
+    display: none;
+  }
+
+  .charts-plain-bars > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (forced-colors: active) {
+  .charts-plain__key,
+  .charts-plain__point,
+  .charts-plain-bars__bar {
+    forced-color-adjust: none;
+  }
+}

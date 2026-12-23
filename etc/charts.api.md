@@ -924,6 +924,69 @@ declare function getNearestChartSample<TProperties>(samples: readonly ChartDensi
 export { BinnedChart, type BinnedChartProps, type BinnedChartRenderContext, type ChartAnimationMode, type ChartAnimationOptions, ChartAnomalyMarkerList, type ChartAnomalyMarkerListProps, type ChartAxesTransform, type ChartAxisOrientation, type ChartAxisRange, type ChartAxisScale, type ChartAxisTransform, ChartAxisTransformMenu, type ChartAxisTransformMenuProps, type ChartAxisTransformStatus, ChartBackendStatus, type ChartBackendStatusProps, ChartBoxPlotSvg, type ChartBoxPlotSvgProps, ChartCalendarHeatmapSvg, type ChartCalendarHeatmapSvgProps, ChartCirclePackSvg, type ChartCirclePackSvgProps, type ChartConfig, ChartContainer, type ChartDataLabelAnnotation, type ChartDataLabelObstacle, ChartDensityTable, type ChartDensityTableProps, ChartDerivedMetricCard, type ChartDerivedMetricCardProps, type ChartDomainDragPreview, type ChartDomainDragSelection, type ChartDomainDragUpdateMode, ChartDomainMinimap, type ChartDomainMinimapProps, ChartFlameGraphSvg, type ChartFlameGraphSvgProps, ChartFunnelSvg, type ChartFunnelSvgProps, ChartHeatmapGrid, type ChartHeatmapGridProps, ChartHotBinRow, type ChartHotBinRowProps, ChartIcicleSvg, type ChartIcicleSvgProps, ChartIndentedTreeSvg, type ChartIndentedTreeSvgProps, ChartLabelOverlay, type ChartLabelOverlayProps, type ChartLegendItem, ChartMetricCard, type ChartMetricCardProps, ChartMetricStrip, type ChartMetricStripProps, ChartPanel, type ChartPanelProps, type ChartPlaybackState, ChartRadialTreeSvg, type ChartRadialTreeSvgProps, type ChartRange, ChartRangeSelector, type ChartRangeSelectorProps, ChartRidgelineSvg, type ChartRidgelineSvgProps, type ChartSampleInteraction, ChartSampleInteractionOverlay, type ChartSampleInteractionOverlayProps, ChartSampleSparkline, type ChartSampleSparklineProps, ChartScatterSvg, type ChartScatterSvgProps, ChartSeriesLegend, type ChartSeriesLegendProps, ChartSunburstSvg, type ChartSunburstSvgProps, type ChartSvgAxisOptions, type ChartSvgLegendItem, ChartThresholdMarker, type ChartThresholdMarkerProps, ChartTreeSvg, type ChartTreeSvgProps, ChartTreemapSvg, type ChartTreemapSvgProps, ChartValueModePreview, type ChartValueModePreviewProps, ChartValueModeSelector, type ChartValueModeSelectorProps, ChartWaterfallSvg, type ChartWaterfallSvgProps, ChartWithLegend, type ChartWithLegendProps, ChartXAxisNavigationMenu, type ChartXAxisNavigationMenuProps, ChartYAxisRangeMenu, type ChartYAxisRangeMenuProps, type MeasuredChartSeries, type UseChartBinCountOptions, type UseChartBinCountResult, type UseChartDragDomainOptions, type UseChartDragDomainResult, type UseChartSeriesVisibilityOptions, type UseChartSeriesVisibilityResult, type UseChartWheelDomainOptions, type UseChartWheelDomainResult, getChartAxisScaleDefinitions, getChartDataYBounds, getChartSampleYBounds, getNearestChartSample, getRechartsAnimationProps, measureChartSeries, resolveChartAxisTransformStatus, useChartAnimatedDomain, useChartBinCount, useChartDragDomain, useChartPlaybackDomain, useChartSeriesVisibility, useChartWheelDomain, useProgressiveChartDensity };
 ```
 
+## Plain chart entry point (`./plain`)
+
+Generated from `dist/plain.d.ts`.
+
+```ts
+import { ReactNode, JSX } from 'react';
+
+type ChartLinePoint = {
+    x: number;
+    y: number;
+};
+type ChartLineSeries = {
+    /** Any CSS color. Defaults to the palette slot of the series' position. */
+    color?: string;
+    id: string;
+    label: string;
+    points: readonly ChartLinePoint[];
+};
+type ChartLinesProps = {
+    /** Says what the chart shows and where all values can be read, such as a table below. */
+    ariaLabel: string;
+    className?: string;
+    /** Format of values in the legend. */
+    formatValue?: (value: number) => string;
+    formatX?: (value: number) => string;
+    /** Height of the plot in pixels, without the labels below it. */
+    height?: number;
+    series: readonly ChartLineSeries[];
+    /** What grows from left to right. */
+    xLabel: string;
+    /** `linear` starts at zero. `even` gives every x the same distance, for sizes that double. */
+    xScale?: "even" | "linear";
+    /** What the values count. */
+    yLabel?: string;
+    /** `log` steps by powers of ten and draws values below its lowest step on the baseline. */
+    yScale?: "linear" | "log";
+};
+type ChartBar = {
+    /** Any CSS color. Defaults to the first palette slot. */
+    color?: string;
+    id: string;
+    label: ReactNode;
+    value: number;
+};
+type ChartBarsProps = {
+    ariaLabel: string;
+    bars: readonly ChartBar[];
+    className?: string;
+    formatValue?: (value: number) => string;
+    /** The value of a full-width bar. Pass the same one to charts that are compared. */
+    maximum?: number;
+};
+/**
+ * Lines over a few growing sizes. The legend also reads out every value at one size: the
+ * largest, or the one under the pointer or chosen with the arrow keys.
+ */
+declare function ChartLines({ ariaLabel, className, formatValue, formatX, height, series, xLabel, xScale, yLabel, yScale, }: ChartLinesProps): JSX.Element;
+/** Horizontal bars from zero with their value at the end. */
+declare function ChartBars({ ariaLabel, bars, className, formatValue, maximum, }: ChartBarsProps): JSX.Element;
+
+export { type ChartBar, ChartBars, type ChartBarsProps, type ChartLinePoint, type ChartLineSeries, ChartLines, type ChartLinesProps };
+```
+
 ## Shared declaration 1
 
 Generated from `dist/shared-1.d.ts`.

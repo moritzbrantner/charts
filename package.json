@@ -13,7 +13,8 @@
   },
   "license": "MIT",
   "files": [
-    "dist"
+    "dist",
+    "plain.css"
   ],
   "sideEffects": [
     "*.css"
@@ -33,7 +34,12 @@
       "types": "./dist/react.d.ts",
       "import": "./dist/react.js"
     },
-    "./styles.css": "./dist/styles.css"
+    "./plain": {
+      "types": "./dist/plain.d.ts",
+      "import": "./dist/plain.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./plain.css": "./plain.css"
   },
   "dependencies": {
     "@chenglou/pretext": "0.0.9"
@@ -42,6 +48,11 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "recharts": "^3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "recharts": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -95,7 +106,7 @@
     "bench:large-data:json": "bun run bench:prepare-wasm && CHARTS_BENCH_JSON=test-results/bench-large-data.json node ./scripts/benchmark-large-data.mjs",
     "bench:large-data:profile": "bun run bench:prepare-wasm && CHARTS_BENCH_PROFILE=1 CHARTS_BENCH_JSON=test-results/bench-large-data-profile.json node ./scripts/benchmark-large-data.mjs",
     "bench:prepare-wasm": "bun run build:wasm && node ./scripts/copy-wasm.mjs",
-    "build": "tsup src/index.ts src/core.ts src/react.ts --format esm --dts --clean --out-dir dist && tsup src/density/worker.ts --format esm --out-dir dist --clean=false && node ./scripts/copy-wasm.mjs && vite build --config vite.styles.config.ts",
+    "build": "tsup src/index.ts src/core.ts src/react.ts src/plain.tsx --format esm --dts --clean --out-dir dist && tsup src/density/worker.ts --format esm --out-dir dist --clean=false && node ./scripts/copy-wasm.mjs && vite build --config vite.styles.config.ts",
     "build:examples": "vite build --outDir ../dist-examples --emptyOutDir",
     "build:storybook": "storybook build --output-dir storybook-static",
     "build:wasm": "wasm-pack build crates/charts-density-wasm --target web --release --out-dir ../../src/wasm/generated --out-name charts_density_wasm",

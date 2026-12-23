@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(rootDir, "dist");
 const reportPath = path.join(rootDir, "etc", "charts.api.md");
-const publicDeclarations = ["index.d.ts", "core.d.ts", "react.d.ts"];
+const publicDeclarations = ["index.d.ts", "core.d.ts", "react.d.ts", "plain.d.ts"];
 
 if (!existsSync(distDir)) {
   throw new Error("API report check requires dist declarations. Run `bun run build` first.");
@@ -57,6 +57,7 @@ const sections = [
   declarationSection("Compatibility entry point (`.`)", "index.d.ts"),
   declarationSection("Server-safe entry point (`./core`)", "core.d.ts"),
   declarationSection("React entry point (`./react`)", "react.d.ts"),
+  declarationSection("Plain chart entry point (`./plain`)", "plain.d.ts"),
 ];
 
 if (generatedDeclarations.length > 0) {
