@@ -121,7 +121,8 @@ import "@moritzbrantner/charts/plain.css";
 ```
 
 `xScale="even"` suits sizes that double and `yScale="log"` values that differ by orders of
-magnitude. Both charts start at zero and throw on negative or missing values.
+magnitude. Both charts start at zero and throw on negative or missing values. Numbers have at
+most two decimals, except values below one, which keep three digits. Pass `formatValue` for units.
 
 A bundler that compiles dependencies can also use `src/plain.tsx` directly, without the
 package's install build.

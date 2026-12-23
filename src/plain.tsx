@@ -62,11 +62,14 @@ const READER_MARGIN = 8;
 const X_LABEL_GAP = { narrow: 0.2, wide: 0.08 };
 
 const fullNumber = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
+/** For values below one, where two decimals would lose the value: 0.00123. */
+const smallNumber = new Intl.NumberFormat("en", { maximumSignificantDigits: 3 });
 const compactNumber = new Intl.NumberFormat("en", {
   maximumFractionDigits: 1,
   notation: "compact",
 });
-const formatFull = (value: number) => fullNumber.format(value);
+const formatFull = (value: number) => (value < 1 ? smallNumber : fullNumber).format(value);
+const formatCompact = (value: number) => (value < 1 ? smallNumber : compactNumber).format(value);
 
 /**
  * Lines over a few growing sizes. The legend also reads out every value at one size: the
@@ -108,7 +111,7 @@ export function ChartLines({
   );
   const top = (value: number) => (1 - share(value)) * height;
   const formatTick = (value: number) =>
-    (ticks.at(-1) ?? 0) >= 10_000 ? compactNumber.format(value) : formatFull(value);
+    (ticks.at(-1) ?? 0) >= 10_000 ? formatCompact(value) : formatFull(value);
 
   const wideLabels = thinLabels(sizes, across, X_LABEL_GAP.wide);
   const narrowLabels = new Set(thinLabels(wideLabels, across, X_LABEL_GAP.narrow));

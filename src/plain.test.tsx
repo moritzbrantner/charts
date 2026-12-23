@@ -109,6 +109,59 @@ describe("ChartLines", () => {
     }
   });
 
+  test("labels every tick differently and correctly, whatever the magnitude", () => {
+    const units: Record<string, number> = { "": 1, B: 1e9, K: 1e3, M: 1e6, T: 1e12 };
+
+    for (const factor of [1, 1.7, 2.4, 4.9, 9.9]) {
+      for (let exponent = -7; exponent <= 12; exponent += 1) {
+        const largest = factor * 10 ** exponent;
+        const points = [largest / 30_000, largest].map((y, x) => ({ x, y }));
+        for (const yScale of ["linear", "log"] as const) {
+          const { container, texts } = lines({
+            series: [{ id: "a", label: "A", points }],
+            yScale,
+          });
+          const labels = texts(".charts-plain__scale span").map((text) => text!);
+          const values = labels.map((label) => {
+            const [, digits, unit] = /^([\d,.]+)([KMBT]?)$/.exec(label)!;
+            return Number(digits!.replaceAll(",", "")) * units[unit!]!;
+          });
+
+          expect(new Set(labels).size, labels.join(" ")).toBe(labels.length);
+          values.slice(2).forEach((value, index) => {
+            const [low, middle] = [values[index]!, values[index + 1]!];
+            // Evenly spaced on their scale, so no label is rounded away from its line.
+            if (yScale === "linear") expect((value - middle) / (middle - low)).toBeCloseTo(1, 6);
+            else expect((value * low) / middle ** 2).toBeCloseTo(1, 6);
+          });
+          expect(values.at(-1)).toBeGreaterThanOrEqual(largest * (1 - 1e-9));
+          container.remove();
+        }
+      }
+    }
+  });
+
+  test("keeps small values readable in the legend, on the axis and at the line ends", () => {
+    const { texts } = lines({
+      series: [
+        {
+          id: "a",
+          label: "A",
+          points: [
+            { x: 0.001, y: 0.0004 },
+            { x: 0.002, y: 0.001234 },
+          ],
+        },
+      ],
+      xLabel: "Seconds",
+    });
+
+    expect(texts("figcaption")).toEqual(["Seconds 0.002A 0.00123"]);
+    expect(texts(".charts-plain__scale span")).toEqual(["0", "0.0005", "0.001", "0.0015"]);
+    expect(texts(".charts-plain__ends span")).toEqual(["0.00123"]);
+    expect(texts(".charts-plain__sizes span")).toEqual(["0.001", "0.002"]);
+  });
+
   test("reads out every series at the nearest size with the pointer and the arrow keys", () => {
     const { texts } = lines();
     const reader = screen.getByRole("slider", { name: "Objects" });
@@ -187,6 +240,28 @@ describe("ChartBars", () => {
 
     expect([share("Every frame"), share("Once"), share("Never")]).toEqual(["1", "0.25", "0"]);
     expect(screen.getByRole("list", { name: "Uploads" }).textContent).toContain("1,500");
+  });
+
+  test("prints small values with three digits and larger ones with two decimals", () => {
+    const { container } = render(
+      <ChartBars
+        ariaLabel="Seconds"
+        bars={[0.001, 0.012345, 0.125, 1, 1_234.567].map((value) => ({
+          id: String(value),
+          label: "Run",
+          value,
+        }))}
+      />,
+    );
+
+    const printed = [...container.querySelectorAll(".charts-plain-bars__value")];
+    expect(printed.map((element) => element.textContent)).toEqual([
+      "0.001",
+      "0.0123",
+      "0.125",
+      "1",
+      "1,234.57",
+    ]);
   });
 
   test("keeps compared charts on one scale and rejects a value beyond it", () => {
