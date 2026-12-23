@@ -23,6 +23,7 @@ import {
   RidgelineStory,
   ScatterBubbleStory,
 } from "./stories/distribution-stories";
+import { LineChartStory } from "./stories/plain-chart-stories";
 import {
   BackendStatusStory,
   InteractiveSamplesStory,
@@ -45,6 +46,11 @@ type Story = StoryObj;
 export const DenseTrend: Story = {
   name: "BinnedChart/DenseTrend",
   render: () => <DenseTrendStory />,
+};
+
+export const LineChart: Story = {
+  name: "Plain/LineChart",
+  render: () => <LineChartStory />,
 };
 
 export const GapBehaviors: Story = {

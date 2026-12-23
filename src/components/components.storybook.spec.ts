@@ -9,6 +9,7 @@ import {
 
 const storyIds = [
   "charts-quality--dense-trend",
+  "charts-quality--line-chart",
   "charts-quality--gap-behaviors",
   "charts-quality--grouped-stacked",
   "charts-quality--histogram",

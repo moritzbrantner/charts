@@ -611,3 +611,21 @@ async function expectInteractionFast(page: Page, run: () => Promise<void>) {
 
   expect(elapsedMs).toBeLessThan(3_000);
 }
+
+test("the plain line chart draws and reads out its values", async ({ page }) => {
+  const errors = collectBrowserErrors(page);
+
+  await page.goto("/");
+  const example = page.getByTestId("line-chart-example");
+  const legend = example.locator("figcaption");
+
+  for (const line of await example.locator("polyline").all()) {
+    await expect(line).not.toHaveCSS("stroke", "none");
+  }
+  await expect(legend).toHaveText("Items 2,000Every pair 1,999,000Sorted first 21,932");
+  await example.getByRole("slider", { name: "Items" }).press("Home");
+  await expect(legend).toHaveText("Items 125Every pair 7,750Sorted first 871");
+  await example.getByRole("checkbox", { name: "Log scale" }).check();
+  await expect(example.getByText("Comparisons, log scale")).toBeVisible();
+  expectNoBrowserErrors(errors);
+});
