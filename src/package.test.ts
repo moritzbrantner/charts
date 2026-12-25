@@ -36,10 +36,11 @@ describe("package metadata", () => {
     const typedoc = readJson<TypeDocConfig>("typedoc.json");
 
     expect(packageJson.devDependencies?.typedoc).toBeTruthy();
-    expect(packageJson.scripts?.docs).toBe("typedoc");
+    // The site is the examples gallery with the API reference under /api.
+    expect(packageJson.scripts?.docs).toBe("vite build --outDir ../docs --emptyOutDir && typedoc");
     expect(packageJson.scripts?.["docs:check"]).toBe("typedoc --emit none");
     expect(typedoc.entryPoints).toEqual(["src/index.ts"]);
-    expect(typedoc.out).toBe("docs");
+    expect(typedoc.out).toBe("docs/api");
     expect(typedoc.readme).toBe("README.md");
   });
 
