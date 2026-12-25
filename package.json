@@ -113,7 +113,7 @@
     "changeset": "changeset",
     "check-types": "tsc --noEmit",
     "dev": "vite",
-    "docs": "typedoc",
+    "docs": "vite build --outDir ../docs --emptyOutDir && typedoc",
     "docs:check": "typedoc --emit none",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

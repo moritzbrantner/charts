@@ -1,12 +1,11 @@
 import { ActionMenu, Button, ContextActionMenu, copyText } from "@moritzbrantner/ui";
 import { useCallback, useMemo, useState } from "react";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import {
   ChartContainer,
   ChartDomainMinimap,
   ChartHotBinRow,
-  ChartMetricCard,
   ChartMetricStrip,
   ChartPanel,
   ChartSampleInteractionOverlay,
@@ -25,7 +24,9 @@ import {
   type ChartValueMode,
 } from "@moritzbrantner/charts";
 
-import { chartConfig, formatCompact, formatHour } from "./data";
+import { chartConfig, formatCompact, formatCount, formatHour } from "./data";
+import { ExampleCode, SampleTable } from "./example-code";
+import { ExampleTooltip } from "./example-tooltip";
 
 import type { TelemetryProperties } from "./model";
 import type { MenuActionItem } from "@moritzbrantner/ui";
@@ -51,7 +52,6 @@ export function DenseTrendExample({
     resetAuto,
     setManualBinCount,
     targetBinCount,
-    width,
   } = useChartBinCount({
     defaultBinCount: 120,
     maxBinCount: 240,
@@ -196,53 +196,15 @@ export function DenseTrendExample({
 
   return (
     <ChartPanel
-      badge={`${targetBinCount} bins`}
-      title="Responsive dense trend"
-      description="Auto-binned Recharts output using the selected value mode."
+      title="30 days with a reading every 30 seconds"
+      description="Choose what each bin shows."
     >
       <div className="grid gap-5">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <ChartValueModeSelector value={valueMode} onValueChange={onValueModeChange} />
-          <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" variant="outline" onClick={() => setManualBinCount(72)}>
-              72 bins
-            </Button>
-            <Button type="button" variant="outline" onClick={() => setManualBinCount(168)}>
-              168 bins
-            </Button>
-            <Button type="button" variant="ghost" disabled={isAuto} onClick={resetAuto}>
-              Auto
-            </Button>
-            <ActionMenu
-              label="Selected bin actions"
-              items={binActionItems}
-              header={actionMenuHeader}
-              onItemSelect={handleBinAction}
-              trigger={
-                <Button type="button" variant="outline" disabled={!selectedSample}>
-                  Actions
-                </Button>
-              }
-            />
-          </div>
-        </div>
-        <div className="grid gap-3 md:grid-cols-3">
-          <ChartMetricCard
-            label="Query"
-            value={`${measured.queryMs.toFixed(2)} ms`}
-            hint={`${summary.sampleCount} samples from ${formatCompact(summary.itemCount)} points`}
-          />
-          <ChartMetricCard
-            label={definition.axisLabel}
-            value={formatCompact(summary.metrics.revenue ?? 0)}
-            hint="Revenue metric carried through binned samples"
-          />
-          <ChartMetricCard
-            label="Width"
-            value={width ? `${Math.round(width)} px` : "measuring"}
-            hint={isAuto ? "Bin count follows container width" : "Manual bin count is active"}
-          />
-        </div>
+        <ChartValueModeSelector value={valueMode} onValueChange={onValueModeChange} />
+        <p className="text-sm text-muted-foreground">
+          Requests per minute, {definition.label.toLowerCase()} per bin. D24 06:00 is day 24 at
+          06:00.
+        </p>
         <ContextActionMenu
           items={binActionItems}
           header={actionMenuHeader}
@@ -275,8 +237,13 @@ export function DenseTrendExample({
                     axisLine={false}
                     width={56}
                   />
-                  <Tooltip />
-                  <Bar dataKey="value" fill="var(--color-value)" radius={0} />
+                  <ExampleTooltip />
+                  <Bar
+                    dataKey="value"
+                    fill="var(--color-value)"
+                    name={definition.label}
+                    radius={0}
+                  />
                   {sampleOverlay}
                 </BarChart>
               ) : (
@@ -289,9 +256,10 @@ export function DenseTrendExample({
                     axisLine={false}
                     width={56}
                   />
-                  <Tooltip />
+                  <ExampleTooltip />
                   <Area
                     dataKey="value"
+                    name={definition.label}
                     fill="var(--color-value)"
                     fillOpacity={0.18}
                     isAnimationActive={false}
@@ -315,6 +283,76 @@ export function DenseTrendExample({
             ) : null}
           </div>
         </ContextActionMenu>
+        <p className="text-sm text-muted-foreground" data-testid="dense-trend-summary">
+          {formatCount(summary.itemCount)} readings in view, drawn as {summary.sampleCount} bins.
+          {definition.id === "average" ? (
+            <>
+              {" "}
+              Two minutes without traffic on day 29 vanish in the average. Choose Minimum to see
+              them.
+            </>
+          ) : null}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="h-10"
+            onClick={() => onDomainChange(scaleDomain(activeRange.domain, fullDomain, 0.5))}
+          >
+            Zoom in
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-10"
+            onClick={() => onDomainChange(scaleDomain(activeRange.domain, fullDomain, 2))}
+          >
+            Zoom out
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-10"
+            aria-pressed={!isAuto && targetBinCount === 72}
+            onClick={() => setManualBinCount(72)}
+          >
+            72 bins
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-10"
+            aria-pressed={!isAuto && targetBinCount === 168}
+            onClick={() => setManualBinCount(168)}
+          >
+            168 bins
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-10"
+            aria-pressed={isAuto}
+            onClick={resetAuto}
+          >
+            Fit bins to width
+          </Button>
+          <ActionMenu
+            label="Selected bin actions"
+            items={binActionItems}
+            header={actionMenuHeader}
+            onItemSelect={handleBinAction}
+            trigger={
+              <Button type="button" variant="outline" className="h-10" disabled={!selectedSample}>
+                Selected bin
+              </Button>
+            }
+          />
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Drag the chart to move, hold Shift while dragging to zoom, and double-click for the whole
+          series. Click a bin for its details. The strip below also moves and resizes the view.
+        </p>
         {selectedSample ? (
           <div className="grid gap-3">
             <ChartHotBinRow sample={selectedSample} formatX={formatHour} />
@@ -339,6 +377,10 @@ export function DenseTrendExample({
           formatDomainValue={formatHour}
           onDomainChange={onDomainChange}
         />
+        <div>
+          <SampleTable samples={measured.series.samples} />
+          <ExampleCode id="trend" title="zoomable chart" />
+        </div>
       </div>
     </ChartPanel>
   );
@@ -371,6 +413,20 @@ export function createBinActionItems(hasSample: boolean): MenuActionItem[] {
       label: "Reset viewport",
     },
   ];
+}
+
+/** Scales the view around its middle and keeps it inside the whole series. */
+export function scaleDomain(
+  domain: [number, number],
+  fullDomain: [number, number],
+  factor: number,
+): [number, number] {
+  const fullSpan = fullDomain[1] - fullDomain[0];
+  const span = Math.min(fullSpan, Math.max(fullSpan / 1_000, (domain[1] - domain[0]) * factor));
+  const middle = (domain[0] + domain[1]) / 2;
+  const start = Math.min(Math.max(middle - span / 2, fullDomain[0]), fullDomain[1] - span);
+
+  return [start, start + span];
 }
 
 export function createPaddedBinDomain<TProperties>(

@@ -1,0 +1,24 @@
+/* Long names and signatures wrap instead of widening the page on a phone. */
+.tsd-page-title h1,
+.tsd-panel h1,
+.tsd-panel :not(pre) > code,
+.tsd-signature {
+  overflow-wrap: anywhere;
+}
+
+.tsd-panel table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 769px) {
+  .tsd-page-title h1,
+  .tsd-panel h1 {
+    font-size: 1.5rem;
+  }
+
+  .tsd-navigation a {
+    padding-block: 0.5rem;
+  }
+}

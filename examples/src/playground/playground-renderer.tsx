@@ -7,7 +7,6 @@ import {
   Line,
   LineChart,
   ReferenceLine,
-  Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
@@ -31,6 +30,7 @@ import {
 } from "@moritzbrantner/charts";
 
 import { formatCompact, formatCurrency, formatHour, titleCase } from "./data";
+import { ExampleTooltip } from "./example-tooltip";
 import { playgroundPlans } from "./model";
 
 import type {
@@ -246,7 +246,7 @@ export function renderPlaygroundChart({
             {grid}
             {horizontalXAxis}
             {horizontalYAxis}
-            <Tooltip />
+            <ExampleTooltip />
             {thresholdLine}
             {chartType === "stacked" ? (
               grouped.groups.map((group, index) =>
@@ -281,7 +281,7 @@ export function renderPlaygroundChart({
             {grid}
             {horizontalXAxis}
             {horizontalYAxis}
-            <Tooltip />
+            <ExampleTooltip />
             {thresholdLine}
             {visibleSeriesIds.has(valueMode) ? (
               <Line
@@ -341,7 +341,7 @@ export function renderPlaygroundChart({
           {grid}
           {verticalXAxis}
           {verticalYAxis}
-          <Tooltip />
+          <ExampleTooltip />
           {thresholdLine}
           {visibleSeriesIds.has(valueMode) ? (
             <Bar
@@ -363,7 +363,7 @@ export function renderPlaygroundChart({
           {grid}
           {verticalXAxis}
           {verticalYAxis}
-          <Tooltip />
+          <ExampleTooltip />
           {thresholdLine}
           {visibleSeriesIds.has(valueMode) ? (
             <Area
@@ -400,7 +400,7 @@ export function renderPlaygroundChart({
           {grid}
           <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={18} />
           {verticalYAxis}
-          <Tooltip />
+          <ExampleTooltip />
           {visibleSeriesIds.has("count") ? (
             <Bar
               dataKey="count"
@@ -418,7 +418,7 @@ export function renderPlaygroundChart({
           {grid}
           {verticalXAxis}
           {verticalYAxis}
-          <Tooltip />
+          <ExampleTooltip />
           {thresholdLine}
           {visibleSeriesIds.has(valueMode) ? (
             <Line
@@ -455,7 +455,7 @@ export function renderPlaygroundChart({
           {grid}
           {verticalXAxis}
           {verticalYAxis}
-          <Tooltip />
+          <ExampleTooltip />
           {grouped.groups.map((group, index) =>
             visibleSeriesIds.has(group.key) ? (
               <Bar
@@ -480,7 +480,7 @@ export function renderPlaygroundChart({
           {grid}
           {verticalXAxis}
           {verticalYAxis}
-          <Tooltip />
+          <ExampleTooltip />
           {thresholdLine}
           {visibleSeriesIds.has(valueMode) ? (
             <Area

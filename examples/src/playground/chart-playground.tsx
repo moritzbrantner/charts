@@ -70,6 +70,7 @@ import {
   isChartInteractionControl,
   renderPlaygroundChart,
 } from "./playground-renderer";
+import { useCompactLayout } from "./use-compact-layout";
 import { usePlaygroundContextMenu } from "./use-playground-context-menu";
 
 import type {
@@ -122,6 +123,8 @@ export function ChartPlayground({
   const [selectedChartType, setSelectedChartType] = useState<PlaygroundChartType>("area");
   const chartType = fixedChartType ?? selectedChartType;
   const chartCapabilities = getPlaygroundChartCapabilities(chartType);
+  const compact = useCompactLayout();
+  const drawingWidth = compact ? 340 : 640;
   const [targetBinCount, setTargetBinCount] = useState(120);
   const [histogramBuckets, setHistogramBuckets] = useState(24);
   const [heatmapYBins, setHeatmapYBins] = useState(12);
@@ -376,36 +379,36 @@ export function ChartPlayground({
   );
   const hierarchyTotal = getHierarchyValue(hierarchy);
   const treemapData = useMemo(
-    () => createChartTreemapLayout(hierarchy, { height: 320, padding: 3, width: 640 }),
-    [hierarchy],
+    () => createChartTreemapLayout(hierarchy, { height: 320, padding: 3, width: drawingWidth }),
+    [drawingWidth, hierarchy],
   );
   const sunburstData = useMemo(
     () => createChartSunburstLayout(hierarchy, { outerRadius: 160 }),
     [hierarchy],
   );
   const icicleData = useMemo(
-    () => createChartIcicleLayout(hierarchy, { height: 320, padding: 3, width: 640 }),
-    [hierarchy],
+    () => createChartIcicleLayout(hierarchy, { height: 320, padding: 3, width: drawingWidth }),
+    [drawingWidth, hierarchy],
   );
   const flameGraphData = useMemo(
-    () => createChartFlameGraphLayout(hierarchy, { height: 320, padding: 3, width: 640 }),
-    [hierarchy],
+    () => createChartFlameGraphLayout(hierarchy, { height: 320, padding: 3, width: drawingWidth }),
+    [drawingWidth, hierarchy],
   );
   const circlePackData = useMemo(
     () => createChartCirclePackLayout(hierarchy, { height: 340, padding: 4, width: 340 }),
     [hierarchy],
   );
   const treeData = useMemo(
-    () => createChartTreeLayout(hierarchy, { height: 320, width: 640 }),
-    [hierarchy],
+    () => createChartTreeLayout(hierarchy, { height: 320, width: drawingWidth }),
+    [drawingWidth, hierarchy],
   );
   const radialTreeData = useMemo(
     () => createChartRadialTreeLayout(hierarchy, { height: 340, outerRadius: 150, width: 340 }),
     [hierarchy],
   );
   const indentedTreeData = useMemo(
-    () => createChartIndentedTreeLayout(hierarchy, { width: 640 }),
-    [hierarchy],
+    () => createChartIndentedTreeLayout(hierarchy, { width: drawingWidth }),
+    [drawingWidth, hierarchy],
   );
   const activeShowLabels = showLabels && chartCapabilities.labels;
   const activeShowThreshold = showThreshold && chartCapabilities.threshold;
@@ -555,18 +558,22 @@ export function ChartPlayground({
           <ChartScatterSvg
             series={scatter}
             xDomain={effectiveDomain}
+            width={drawingWidth}
+            xAxis={{ formatValue: formatHour }}
             formatValue={formatCompact}
             ariaLabel={chartType === "bubble" ? "Bubble chart" : "Scatter plot"}
           />
         ) : chartType === "waterfall" ? (
           <ChartWaterfallSvg
             data={waterfallData}
+            width={drawingWidth}
             formatValue={businessMetric.formatValue}
             onDatumSelect={setSelectedWaterfallRow}
           />
         ) : chartType === "funnel" ? (
           <ChartFunnelSvg
             data={funnelData}
+            width={drawingWidth}
             formatValue={formatCompact}
             onDatumSelect={setSelectedFunnelRow}
           />
@@ -741,13 +748,13 @@ export function ChartPlayground({
     <section className="grid gap-4" data-testid="chart-playground-example">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight">Chart playground</h2>
+          <h2 className="text-xl font-semibold tracking-tight">Try it</h2>
           <p className="text-sm leading-6 text-muted-foreground">
-            Load a synthetic dataset, pick a renderer, and tune the query and visual parameters.
+            Drag the chart to move, hold Shift while dragging to zoom, or use the controls.
           </p>
         </div>
         <Badge variant="outline" className="w-fit rounded-full">
-          {formatCompact(summary.itemCount)} points in view
+          {formatCompact(summary.itemCount)} readings in view
         </Badge>
       </div>
 
@@ -759,7 +766,7 @@ export function ChartPlayground({
         >
           {activeShowLegend ? (
             <ChartWithLegend
-              legendMode="floating"
+              legendMode={compact ? "side" : "floating"}
               legendTitle="Series"
               onLegendHide={() => setShowLegend(false)}
               legend={

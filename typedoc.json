@@ -1,9 +1,13 @@
 {
   "$schema": "https://typedoc.org/schema.json",
+  "name": "@moritzbrantner/charts API reference",
   "entryPoints": ["src/index.ts"],
-  "out": "docs",
+  "out": "docs/api",
   "readme": "README.md",
   "tsconfig": "tsconfig.json",
+  "plugin": ["./scripts/typedoc/page-head.mjs"],
+  "customCss": "scripts/typedoc/style.css",
+  "favicon": "examples/public/favicon.svg",
   "cleanOutputDir": true,
   "excludeInternal": true,
   "excludePrivate": true,
@@ -19,8 +23,9 @@
     "IndexedNumericSeriesPoint",
     "NumericSeriesPoint"
   ],
-  "includeVersion": true,
+  "includeVersion": false,
   "navigationLinks": {
+    "Chart gallery": "https://moritzbrantner.github.io/charts/",
     "GitHub": "https://github.com/moritzbrantner/charts"
   }
 }

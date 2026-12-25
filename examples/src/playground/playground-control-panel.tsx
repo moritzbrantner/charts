@@ -159,7 +159,7 @@ export function PlaygroundControlPanel({
   valueMode,
 }: PlaygroundControlPanelProps) {
   return (
-    <ChartPanel title="Knobs" description="Controls for the active chart.">
+    <ChartPanel title="Controls" description="Changes apply at once.">
       <div className="grid gap-5">
         <div className="grid gap-3">
           <ControlSelect
