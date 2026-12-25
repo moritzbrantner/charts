@@ -54,7 +54,12 @@ export function ChartPanel({
   title,
 }: ChartPanelProps): JSX.Element {
   return (
-    <Card className={joinClassNames("rounded-none border-border/60 bg-background/80", className)}>
+    <Card
+      className={joinClassNames(
+        "min-w-0 rounded-none border-border/60 bg-background/80",
+        className,
+      )}
+    >
       <CardHeader>
         {badge ? (
           <Badge variant="secondary" className="w-fit rounded-full px-3 py-1">
@@ -621,7 +626,11 @@ export function BinnedChart<TProperties = Record<string, unknown>>({
   const showMinimap = minimap && Boolean(onDomainChange);
 
   return (
-    <div ref={containerRef} className={joinClassNames("grid gap-3", className)} onWheel={onWheel}>
+    <div
+      ref={containerRef}
+      className={joinClassNames("grid min-w-0 grid-cols-1 gap-3", className)}
+      onWheel={onWheel}
+    >
       <div
         ref={dragContainerRef}
         className="relative select-none"

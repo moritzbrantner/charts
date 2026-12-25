@@ -104,7 +104,7 @@ export function ChartBoxPlotSvg<TProperties = Record<string, unknown>>({
                     y={y + 1}
                     textAnchor="end"
                     fill="var(--muted-foreground)"
-                    fontSize="3.2"
+                    fontSize="3.8"
                   >
                     {resolvedYAxis.formatValue(tick)}
                   </text>
@@ -211,7 +211,7 @@ export function ChartBoxPlotSvg<TProperties = Record<string, unknown>>({
                   y={Math.max(4, medianY - 2)}
                   textAnchor="middle"
                   fill="var(--foreground)"
-                  fontSize="3.2"
+                  fontSize="3.8"
                   fontWeight="700"
                   paintOrder="stroke"
                   stroke="var(--background)"
@@ -227,7 +227,7 @@ export function ChartBoxPlotSvg<TProperties = Record<string, unknown>>({
                   y={98}
                   textAnchor="middle"
                   fill="var(--muted-foreground)"
-                  fontSize="3.2"
+                  fontSize="3.8"
                 >
                   {truncateChartText(datum.label, Math.max(3, Math.floor(xStep / 2)))}
                 </text>
