@@ -1,5 +1,6 @@
 import {
   ChartEmptyState,
+  chartSvgTextClassName,
   formatCompactNumber,
   formatNullableNumber,
   getScaleSpan,
@@ -64,7 +65,9 @@ export function ChartCalendarHeatmapSvg<TProperties = Record<string, unknown>>({
   const monthLabels = showMonthLabels ? getCalendarMonthLabels(days, minWeek) : [];
 
   return (
-    <div className={joinClassNames("border border-border/60 bg-muted/20 p-3", className)}>
+    <div
+      className={joinClassNames("@container border border-border/60 bg-muted/20 p-3", className)}
+    >
       <svg
         viewBox={`0 0 ${viewWidth} ${viewHeight}`}
         role="img"
@@ -83,7 +86,7 @@ export function ChartCalendarHeatmapSvg<TProperties = Record<string, unknown>>({
                   y={y}
                   textAnchor="end"
                   fill="var(--muted-foreground)"
-                  fontSize="3.2"
+                  className={chartSvgTextClassName}
                 >
                   {label}
                 </text>
@@ -96,7 +99,7 @@ export function ChartCalendarHeatmapSvg<TProperties = Record<string, unknown>>({
             x={plot.left + label.week * cellWidth}
             y={7}
             fill="var(--muted-foreground)"
-            fontSize="3.2"
+            className={chartSvgTextClassName}
           >
             {label.month}
           </text>

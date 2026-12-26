@@ -235,6 +235,22 @@ export function formatNullableNumber(value: number | null) {
   return value === null ? "n/a" : formatCompactNumber(value);
 }
 
+/**
+ * Text size for charts drawn in a 160-unit wide view box. The drawing shrinks with its container,
+ * so the text needs more units in a narrow one to stay readable. The container carries
+ * `@container`.
+ */
+export const chartSvgTextClassName = "text-[3.8px] @max-md:text-[5.2px]";
+
+/** Keeps the first and last tick label inside the drawing. */
+export function getChartSvgTickAnchor(tickIndex: number, ticks: readonly number[]) {
+  if (ticks.length > 1 && tickIndex === 0) {
+    return "start";
+  }
+
+  return ticks.length > 1 && tickIndex === ticks.length - 1 ? "end" : "middle";
+}
+
 export function resolveChartSvgAxis(
   axis: ChartSvgAxisOptions | false | undefined,
   formatValue = formatCompactNumber,

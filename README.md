@@ -4,19 +4,26 @@
 [![Docs](https://github.com/moritzbrantner/charts/actions/workflows/docs.yml/badge.svg)](https://github.com/moritzbrantner/charts/actions/workflows/docs.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Density-aware chart indexing helpers for large numeric series.
+React charts for very long series of numbers, such as logs, sensor readings and
+benchmark results.
 
-The package adapts `@moritzbrantner/data-density` bins into chart-shaped samples,
-renderer data, viewport summaries, and chart-specific React controls. It does
-not own a primary chart renderer; Recharts, SVG, canvas, WebGL, or server-side
-renderers can all consume the same sample contract.
+A chart is a few hundred pixels wide, but a series can hold a million readings.
+This package groups the readings in view into bins and keeps the count, average,
+lowest and highest value of each bin, plus percentiles when you ask for them.
+Zoom in and the bins get finer.
 
-## What this solves
+- [Chart gallery](https://moritzbrantner.github.io/charts/): every chart type, live, with its code
+- [API reference](https://moritzbrantner.github.io/charts/api/)
+- [Source](https://github.com/moritzbrantner/charts)
 
-Dense charts need more than point slicing. `@moritzbrantner/charts` builds a
-queryable density index and returns chart-ready samples for the current viewport,
-including summaries, percentiles, gap annotations, grouped series, distribution
-views, and React controls for Recharts-backed interfaces.
+## What you get
+
+- An index over your points that answers "what is in this range, in this many bins?"
+- React components on top of Recharts, with zoom, an overview strip, legends and axis menus.
+- SVG charts for distributions, hierarchies and process steps.
+- Two small charts for short series, which need only React.
+
+The bins are plain data, so SVG, canvas, WebGL or a server can draw them too.
 
 ## Installation
 
@@ -783,10 +790,11 @@ Vite serves the React examples app from `examples/` and aliases
 
 ## API documentation
 
-Published API documentation is available at
-<https://moritzbrantner.github.io/charts/>.
+The [published site](https://moritzbrantner.github.io/charts/) has the examples app
+as its start page and the TypeDoc API reference under
+[`api/`](https://moritzbrantner.github.io/charts/api/).
 
-Generate the TypeDoc API reference with:
+Generate both into `docs/` with:
 
 ```sh
 bun run docs

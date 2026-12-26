@@ -49,7 +49,7 @@ Scheduled and release CI runs may opt into the full benchmark matrix with
 Declare `1.0` only after:
 
 - README git-install instructions produce a working package
-- TypeDoc is published to GitHub Pages
+- the chart gallery and the TypeDoc reference are published to GitHub Pages
 - the public API report is enforced in CI
 - packed package runtime, type, and Vite browser consumer checks pass
 - Playwright covers desktop and mobile examples

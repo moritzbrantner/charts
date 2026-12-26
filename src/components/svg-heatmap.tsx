@@ -1,8 +1,10 @@
 import { Fragment } from "react";
 
 import {
+  chartSvgTextClassName,
   createChartSvgTicks,
   formatCompactNumber,
+  getChartSvgTickAnchor,
   getDomainRatio,
   joinClassNames,
   renderChartSvgLegend,
@@ -70,7 +72,9 @@ export function ChartHeatmapGrid<TProperties = Record<string, unknown>>({
       : legend;
 
   return (
-    <div className={joinClassNames("border border-border/60 bg-muted/20 p-3", className)}>
+    <div
+      className={joinClassNames("@container border border-border/60 bg-muted/20 p-3", className)}
+    >
       <svg
         viewBox={`0 0 ${viewWidth} ${viewHeight}`}
         role="img"
@@ -78,7 +82,7 @@ export function ChartHeatmapGrid<TProperties = Record<string, unknown>>({
         className="h-72 w-full"
       >
         {resolvedXAxis.visible
-          ? createChartSvgTicks(xDomain, resolvedXAxis.tickCount).map((tick) => {
+          ? createChartSvgTicks(xDomain, resolvedXAxis.tickCount).map((tick, tickIndex, ticks) => {
               const x = plot.left + getDomainRatio(tick, xDomain) * plotWidth;
 
               return (
@@ -94,9 +98,9 @@ export function ChartHeatmapGrid<TProperties = Record<string, unknown>>({
                   <text
                     x={x}
                     y={viewHeight - 2}
-                    textAnchor="middle"
+                    textAnchor={getChartSvgTickAnchor(tickIndex, ticks)}
                     fill="var(--muted-foreground)"
-                    fontSize="3.2"
+                    className={chartSvgTextClassName}
                   >
                     {resolvedXAxis.formatValue(tick)}
                   </text>
@@ -123,7 +127,7 @@ export function ChartHeatmapGrid<TProperties = Record<string, unknown>>({
                     y={y + 1}
                     textAnchor="end"
                     fill="var(--muted-foreground)"
-                    fontSize="3.2"
+                    className={chartSvgTextClassName}
                   >
                     {resolvedYAxis.formatValue(tick)}
                   </text>

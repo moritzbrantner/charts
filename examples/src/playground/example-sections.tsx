@@ -8,7 +8,6 @@ import {
   CartesianGrid,
   Line,
   LineChart,
-  Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
@@ -64,6 +63,7 @@ import {
   gapDescription,
   variantChartConfig,
 } from "./data";
+import { ExampleTooltip } from "./example-tooltip";
 
 import type { ChartVariantId, TelemetryProperties } from "./model";
 import type {
@@ -103,9 +103,9 @@ export function ValueModeExamples({
     <section className="grid gap-4" data-testid="value-mode-examples">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight">Value mode previews</h2>
+          <h2 className="text-xl font-semibold tracking-tight">Values per bin</h2>
           <p className="text-sm leading-6 text-muted-foreground">
-            The same viewport rendered as average, count, extrema, and sum series.
+            Every bin keeps all of these values. Pick one to use it in the first chart.
           </p>
         </div>
         <Badge variant="outline" className="w-fit rounded-full">
@@ -229,9 +229,9 @@ export function AnalyticsExamples({
     <section className="grid gap-4" data-testid="analytics-examples">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight">Analytics helpers</h2>
+          <h2 className="text-xl font-semibold tracking-tight">Averages, limits and outliers</h2>
           <p className="text-sm leading-6 text-muted-foreground">
-            Derived series, threshold ranges, and anomaly lists built from binned samples.
+            Smooth a series, find where it crosses a limit, and list its outliers.
           </p>
         </div>
         <Badge variant="outline" className="w-fit rounded-full">
@@ -241,14 +241,14 @@ export function AnalyticsExamples({
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <ChartPanel
           title="Rolling average"
-          description="Average samples with a centered rolling baseline."
+          description="The thin line is the average per bin. The thick line smooths it over nine bins."
         >
           <ChartContainer className="h-80 w-full" config={analyticsChartConfig}>
             <LineChart data={renderRows} margin={{ bottom: 8, left: 4, right: 14, top: 12 }}>
               <CartesianGrid vertical={false} />
               <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={26} />
               <YAxis tickFormatter={formatCompact} tickLine={false} axisLine={false} width={48} />
-              <Tooltip />
+              <ExampleTooltip />
               <Line
                 dataKey="average"
                 dot={false}
@@ -277,7 +277,7 @@ export function AnalyticsExamples({
             previousValue={previousRevenue}
             formatValue={(value) => (value === null ? "n/a" : formatCurrency(value))}
           />
-          <ChartPanel title="Threshold ranges" description="Average value above 185.">
+          <ChartPanel title="Time above a limit" description="Where the average rises above 185.">
             <ChartThresholdMarker
               annotations={thresholdAnnotations}
               formatLabel={(annotation) =>
@@ -285,7 +285,7 @@ export function AnalyticsExamples({
               }
             />
           </ChartPanel>
-          <ChartPanel title="Anomaly markers" description="Spike detection from sample values.">
+          <ChartPanel title="Outliers" description="Bins that differ most from the rest.">
             <ChartAnomalyMarkerList
               anomalies={anomalies}
               formatValue={(value) => formatCompact(value)}
@@ -295,14 +295,14 @@ export function AnalyticsExamples({
       </div>
       <ChartPanel
         title="Cumulative revenue"
-        description="Metric-derived cumulative series with percent deltas available in each row."
+        description="The filled line adds up revenue. The dashed line is the change in percent."
       >
         <ChartContainer className="h-64 w-full" config={analyticsChartConfig}>
           <AreaChart data={cumulativeRows} margin={{ bottom: 8, left: 4, right: 14, top: 12 }}>
             <CartesianGrid vertical={false} />
             <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={26} />
             <YAxis tickFormatter={formatCompact} tickLine={false} axisLine={false} width={60} />
-            <Tooltip />
+            <ExampleTooltip />
             <Area
               dataKey="cumulativeRevenue"
               fill="var(--color-cumulativeRevenue)"
@@ -349,7 +349,7 @@ export function ChartVariantExamples({
         <div>
           <h2 className="text-xl font-semibold tracking-tight">Chart variants</h2>
           <p className="text-sm leading-6 text-muted-foreground">
-            Multi-line comparisons and bar views built from the same binned viewport.
+            One query, drawn as lines or bars. Drag the chart to move, or use its overview strip.
           </p>
         </div>
         <Badge variant="outline" className="w-fit rounded-full">
@@ -493,25 +493,25 @@ export const chartVariantOptions: Array<{
   title: string;
 }> = [
   {
-    description: "Average, maximum, and minimum values per bin.",
+    description: "The lowest, average and highest value of every bin, so no peak is lost.",
     id: "envelope",
     label: "Envelope",
     title: "Envelope lines",
   },
   {
-    description: "Current viewport compared with a previous-period baseline and target.",
+    description: "The current period against the previous one (dashed) and a target (dotted).",
     id: "comparison",
     label: "Compare",
     title: "Comparison lines",
   },
   {
-    description: "Source point counts per bin.",
+    description: "How many readings each bin holds.",
     id: "volume",
     label: "Volume",
     title: "Volume bars",
   },
   {
-    description: "Aggregated revenue per bin, shown in thousands.",
+    description: "Revenue per bin, in thousands.",
     id: "revenue",
     label: "Revenue",
     title: "Revenue bars",
@@ -530,7 +530,7 @@ export function renderVariantChart(variant: ChartVariantId, rows: ChartVariantRo
           <CartesianGrid vertical={false} />
           <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={26} />
           <YAxis tickFormatter={formatCompact} tickLine={false} axisLine={false} width={48} />
-          <Tooltip />
+          <ExampleTooltip />
           <Line
             dataKey="previous"
             dot={false}
@@ -570,7 +570,7 @@ export function renderVariantChart(variant: ChartVariantId, rows: ChartVariantRo
           <CartesianGrid vertical={false} />
           <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={26} />
           <YAxis tickFormatter={formatCompact} tickLine={false} axisLine={false} width={42} />
-          <Tooltip />
+          <ExampleTooltip />
           <Bar dataKey="revenueK" fill="var(--color-revenueK)" radius={0} />
         </BarChart>
       );
@@ -580,7 +580,7 @@ export function renderVariantChart(variant: ChartVariantId, rows: ChartVariantRo
           <CartesianGrid vertical={false} />
           <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={26} />
           <YAxis tickFormatter={formatCompact} tickLine={false} axisLine={false} width={42} />
-          <Tooltip />
+          <ExampleTooltip />
           <Bar dataKey="volume" fill="var(--color-volume)" radius={0} />
         </BarChart>
       );
@@ -590,7 +590,7 @@ export function renderVariantChart(variant: ChartVariantId, rows: ChartVariantRo
           <CartesianGrid vertical={false} />
           <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={26} />
           <YAxis tickFormatter={formatCompact} tickLine={false} axisLine={false} width={48} />
-          <Tooltip />
+          <ExampleTooltip />
           <Line
             dataKey="peak"
             dot={false}
@@ -692,6 +692,8 @@ export function ComposedChartExamples({
     [],
   );
   const lineVisibility = useChartSeriesVisibility({
+    // Revenue is in the millions and would flatten the other lines.
+    defaultHiddenIds: ["cumulativeRevenue", "revenueDelta"],
     itemIds: lineLegendItems.map((item) => item.id),
   });
   const lineYAxisBounds = getChartDataYBounds(rows, lineVisibility.visibleIds);
@@ -750,9 +752,9 @@ export function ComposedChartExamples({
     <section className="grid gap-4" data-testid="composed-chart-examples">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight">Composed charts</h2>
+          <h2 className="text-xl font-semibold tracking-tight">Charts with a legend</h2>
           <p className="text-sm leading-6 text-muted-foreground">
-            Side legends and shared visibility state layered around regular chart renderers.
+            Tick a series in the legend to show or hide it.
           </p>
         </div>
         <Badge variant="outline" className="w-fit rounded-full">
@@ -761,8 +763,8 @@ export function ComposedChartExamples({
       </div>
       <div className="grid gap-4">
         <ChartPanel
-          title="Multi-line with side legend"
-          description="Toggle derived lines without changing the underlying binned rows."
+          title="Lines with a legend"
+          description="The vertical axis adapts to the lines you keep."
         >
           <ChartWithLegend
             legend={
@@ -785,7 +787,7 @@ export function ComposedChartExamples({
                   axisLine={false}
                   width={60}
                 />
-                <Tooltip />
+                <ExampleTooltip />
                 {lineVisibility.isVisible("average") ? (
                   <Line
                     dataKey="average"
@@ -840,10 +842,7 @@ export function ComposedChartExamples({
           </ChartWithLegend>
         </ChartPanel>
 
-        <ChartPanel
-          title="Grouped bars with side legend"
-          description="Hide or show plan groups while keeping the stack composition intact."
-        >
+        <ChartPanel title="Groups with a legend" description="Readings per bin, split by plan.">
           <ChartWithLegend
             legend={
               <ChartSeriesLegend
@@ -859,7 +858,7 @@ export function ComposedChartExamples({
                 <CartesianGrid vertical={false} />
                 <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={26} />
                 <YAxis tickFormatter={formatCompact} tickLine={false} axisLine={false} width={42} />
-                <Tooltip />
+                <ExampleTooltip />
                 {grouped.groups.map((group, index) =>
                   groupedVisibility.isVisible(group.key) ? (
                     <Bar
@@ -1042,10 +1041,16 @@ export function DistributionExamples({
   );
   const boxData = useMemo(
     () =>
-      createChartBoxPlotData(percentileSeries.samples, {
-        xLabel: (sample) => formatHour(sample.x),
-      }),
-    [percentileSeries.samples],
+      createChartBoxPlotData(
+        index.getChartSeries({
+          percentiles: ["p25", "p50", "p75"],
+          // A box needs more room than a point on a line.
+          targetBinCount: 21,
+          xDomain: activeRange.domain,
+        }).samples,
+        { xLabel: (sample) => formatHour(sample.x) },
+      ),
+    [activeRange.domain, index],
   );
   const histogramRows = histogram.buckets.map((bucket) => ({
     count: bucket.pointCount,
@@ -1067,8 +1072,7 @@ export function DistributionExamples({
         <div>
           <h2 className="text-xl font-semibold tracking-tight">Distribution charts</h2>
           <p className="text-sm leading-6 text-muted-foreground">
-            Histogram, heatmap, calendar heatmap, ridgeline, grouped stacks, percentile bands, and
-            box plots from the same index.
+            How the values spread out, instead of a single line through them.
           </p>
         </div>
         <Badge variant="outline" className="w-fit rounded-full">
@@ -1078,7 +1082,7 @@ export function DistributionExamples({
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartPanel
           title="Histogram"
-          description="Distribution of y values in the active viewport."
+          description="How many readings fall into each range of values."
         >
           <ChartContainer
             className="h-72 w-full"
@@ -1088,13 +1092,16 @@ export function DistributionExamples({
               <CartesianGrid vertical={false} />
               <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={26} />
               <YAxis tickFormatter={formatCompact} tickLine={false} axisLine={false} width={42} />
-              <Tooltip />
+              <ExampleTooltip />
               <Bar dataKey="count" fill="var(--color-count)" radius={0} />
             </BarChart>
           </ChartContainer>
         </ChartPanel>
 
-        <ChartPanel title="Heatmap" description="X bins crossed with y-value buckets.">
+        <ChartPanel
+          title="Heatmap"
+          description="Time from left to right, values from low to high. Darker cells hold more readings."
+        >
           <ChartHeatmapGrid
             cells={heatmap.cells}
             formatX={formatHour}
@@ -1103,24 +1110,24 @@ export function DistributionExamples({
           />
         </ChartPanel>
 
-        <ChartPanel title="Calendar heatmap" description="Daily buckets across the active range.">
+        <ChartPanel title="Calendar heatmap" description="One cell per day, one column per week.">
           <ChartCalendarHeatmapSvg
             data={calendarHeatmap}
             formatValue={(day) => (day.value === null ? "n/a" : formatCompact(day.value))}
           />
         </ChartPanel>
 
-        <ChartPanel title="Ridgeline plot" description="Y-value distributions grouped by plan.">
+        <ChartPanel title="Ridgeline plot" description="The spread of values for each plan.">
           <ChartRidgelineSvg data={ridgeline} formatValue={formatCompact} />
         </ChartPanel>
 
-        <ChartPanel title="Stacked by plan" description="Point counts grouped by plan.">
+        <ChartPanel title="Stacked by plan" description="Readings per bin, split by plan.">
           <ChartContainer className="h-72 w-full" config={groupedConfig}>
             <BarChart data={groupedRows} margin={{ bottom: 8, left: 4, right: 14, top: 12 }}>
               <CartesianGrid vertical={false} />
               <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={26} />
               <YAxis tickFormatter={formatCompact} tickLine={false} axisLine={false} width={42} />
-              <Tooltip />
+              <ExampleTooltip />
               {grouped.groups.map((group, index) => (
                 <Bar
                   key={group.key}
@@ -1134,13 +1141,16 @@ export function DistributionExamples({
           </ChartContainer>
         </ChartPanel>
 
-        <ChartPanel title="Percentile band" description="Interquartile range with median line.">
+        <ChartPanel
+          title="Percentile band"
+          description="The band holds the middle half of the readings. The line is the median."
+        >
           <ChartContainer className="h-72 w-full" config={bandChartConfig}>
             <AreaChart data={bandRows} margin={{ bottom: 8, left: 4, right: 14, top: 12 }}>
               <CartesianGrid vertical={false} />
               <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={26} />
               <YAxis tickFormatter={formatCompact} tickLine={false} axisLine={false} width={48} />
-              <Tooltip />
+              <ExampleTooltip />
               <Area
                 dataKey="range"
                 fill="var(--color-range)"
@@ -1161,14 +1171,17 @@ export function DistributionExamples({
             </AreaChart>
           </ChartContainer>
         </ChartPanel>
-      </div>
 
-      <ChartPanel title="Box plot" description="P25, median, P75, min, and max per x bin.">
-        <ChartBoxPlotSvg
-          data={boxData}
-          formatValue={(value) => (value === null ? "n/a" : formatCompact(value))}
-        />
-      </ChartPanel>
+        <ChartPanel
+          title="Box plot"
+          description="The box holds the middle half of a bin, the line in it is the median, and the whiskers reach the extremes."
+        >
+          <ChartBoxPlotSvg
+            data={boxData}
+            formatValue={(value) => (value === null ? "n/a" : formatCompact(value))}
+          />
+        </ChartPanel>
+      </div>
     </section>
   );
 }
@@ -1214,7 +1227,7 @@ export function SparklineExample({
   return (
     <ChartPanel
       title="Linked sparkline"
-      description="SVG sparkline selection connected to source-point lookup and bin metrics."
+      description="Select a spot on the line to see the readings behind it."
     >
       <div className="grid gap-5">
         <ChartSampleSparkline
@@ -1262,8 +1275,8 @@ export function BackendExample({ points }: { points: ChartSeriesPoint<TelemetryP
 
   return (
     <ChartPanel
-      title="Progressive backend"
-      description="Manual WASM warmup with JS fallback status."
+      title="WebAssembly backend"
+      description="Charts draw with JavaScript at once and can switch to WebAssembly."
     >
       <div className="grid gap-5">
         <ChartBackendStatus status={status} onWarmNow={warmWasmNow} />
@@ -1296,7 +1309,7 @@ export function GapBehaviorExample({
       <div>
         <h2 className="text-xl font-semibold tracking-tight">Gap behavior</h2>
         <p className="text-sm leading-6 text-muted-foreground">
-          Empty-bin policies applied to the same sparse series.
+          One series with missing readings, drawn in three ways.
         </p>
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
@@ -1327,7 +1340,7 @@ export function GapBehaviorExample({
                     axisLine={false}
                     width={42}
                   />
-                  <Tooltip />
+                  <ExampleTooltip />
                   <Line
                     dataKey="average"
                     dot={false}

@@ -5,7 +5,22 @@
 @source "../../src/**/*.{ts,tsx}";
 
 html {
-  scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* A chart measures its column, so the column must be able to shrink on a phone. */
+main .grid > * {
+  min-width: 0;
 }
 
 body {

@@ -1,12 +1,25 @@
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 
+import { examplesSite } from "./examples/site-plugin";
+
 const rootDir = fileURLToPath(new URL("./", import.meta.url));
 
+/** The commit that the install command on the gallery page names. */
+function currentCommit() {
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], { cwd: rootDir, encoding: "utf8" }).trim();
+  } catch {
+    return "<commit-sha>";
+  }
+}
+
 export default defineConfig({
+  base: "./",
   build: {
     rollupOptions: {
       input: {
@@ -37,7 +50,10 @@ export default defineConfig({
       },
     },
   },
-  plugins: [tailwindcss()],
+  define: {
+    __CHARTS_COMMIT__: JSON.stringify(currentCommit()),
+  },
+  plugins: [tailwindcss(), examplesSite(rootDir)],
   root: path.resolve(rootDir, "examples"),
   resolve: {
     alias: {

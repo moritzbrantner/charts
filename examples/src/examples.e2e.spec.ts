@@ -20,11 +20,13 @@ test("examples app renders and supports core chart interactions", async ({ page 
   await installLongTaskObserver(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "@moritzbrantner/charts" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Compose" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Playground" })).toHaveAttribute(
     "href",
     /compose\.html$/,
   );
-  await expect(page.getByTestId("dense-trend-example")).toContainText("Responsive dense trend");
+  await expect(page.getByTestId("dense-trend-example")).toContainText(
+    "30 days with a reading every 30 seconds",
+  );
   await expect(page.getByTestId("chart-playground-example")).toHaveCount(0);
   await expect(page.locator(".recharts-wrapper").first()).toBeVisible();
 
@@ -121,6 +123,37 @@ test("examples app renders and supports core chart interactions", async ({ page 
   expectNoBrowserErrors(errors);
 });
 
+test("gallery shows values, code and a dark theme without widening a phone", async ({ page }) => {
+  const errors = collectBrowserErrors(page);
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveClass(/dark/);
+
+  const example = page.getByTestId("dense-trend-example");
+  const summary = page.getByTestId("dense-trend-summary");
+
+  await expect(summary).toContainText("20,161 readings in view");
+  await example.getByRole("button", { name: "Zoom in" }).click();
+  await expect(summary).not.toContainText("20,161 readings in view");
+
+  await example.getByText("Show the values as a table").click();
+  await expect(example.getByRole("columnheader", { name: "Minimum" })).toBeVisible();
+  await example.getByText("Code: zoomable chart").click();
+  await expect(example.locator("pre")).toContainText("<BinnedChart");
+  await expectA11yClean(page);
+
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+  ).toBeLessThanOrEqual(0);
+
+  await page.getByLabel("Colour scheme").selectOption("light");
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
+  await page.reload();
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
+  expectNoBrowserErrors(errors);
+});
+
 test("compose page renders a single chart composer", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-chromium", "desktop interaction coverage");
 
@@ -128,8 +161,11 @@ test("compose page renders a single chart composer", async ({ page }, testInfo) 
 
   await installLongTaskObserver(page);
   await page.goto("/compose.html");
-  await expect(page.getByRole("link", { name: "Compose" })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByTestId("chart-playground-example")).toContainText("Chart playground");
+  await expect(page.getByRole("link", { name: "Playground" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(page.getByTestId("chart-playground-example")).toContainText("Try it");
   await expect(page.getByTestId("dense-trend-example")).toHaveCount(0);
   await expect(page.getByTestId("distribution-examples")).toHaveCount(0);
   await expect(page.locator(".recharts-wrapper").first()).toBeVisible();
@@ -273,7 +309,9 @@ test("examples app renders core sections on mobile", async ({ page }, testInfo) 
 
   await page.goto("/");
   await expect(page.getByTestId("examples-hero")).toContainText("@moritzbrantner/charts");
-  await expect(page.getByTestId("dense-trend-example")).toContainText("Responsive dense trend");
+  await expect(page.getByTestId("dense-trend-example")).toContainText(
+    "30 days with a reading every 30 seconds",
+  );
   await expect(page.getByTestId("chart-playground-example")).toHaveCount(0);
 
   await page.getByTestId("distribution-examples").scrollIntoViewIfNeeded();
@@ -292,8 +330,8 @@ test("compose page renders on mobile", async ({ page }, testInfo) => {
   const errors = collectBrowserErrors(page);
 
   await page.goto("/compose.html");
-  await expect(page.getByTestId("examples-hero")).toContainText("@moritzbrantner/charts");
-  await expect(page.getByTestId("chart-playground-example")).toContainText("Chart playground");
+  await expect(page.getByTestId("examples-hero")).toContainText("Playground");
+  await expect(page.getByTestId("chart-playground-example")).toContainText("Try it");
   await expect(page.getByTestId("chart-playground-example").locator("select").nth(2)).toBeVisible();
 
   await expectA11yClean(page);

@@ -51,7 +51,7 @@ export function DeferredExampleMount({
         children
       ) : (
         <section className={className} data-testid={testId} style={{ minHeight: "24rem" }}>
-          <ChartPanel title={title} description="This example mounts when it enters the viewport.">
+          <ChartPanel title={title} description="Loading the chart.">
             <div className="h-48 rounded-md border border-dashed border-border/80 bg-muted/20" />
           </ChartPanel>
         </section>

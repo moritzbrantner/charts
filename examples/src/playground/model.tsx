@@ -107,19 +107,19 @@ export const playgroundChannels: PlaygroundChannel[] = ["direct", "partner", "ma
 
 export const ranges: ChartRange[] = [
   {
-    description: "Last seven days at hourly resolution.",
+    description: "The last week, with a spike on day 27.",
     domain: [23 * 24, 30 * 24],
     id: "week",
     label: "7 days",
   },
   {
-    description: "Two weeks of day and night traffic cycles.",
+    description: "Two weeks of day and night traffic.",
     domain: [16 * 24, 30 * 24],
     id: "two-weeks",
     label: "14 days",
   },
   {
-    description: "Full synthetic telemetry set with launch events and quiet windows.",
+    description: "The whole series, with a quiet day 9.",
     domain: [0, 30 * 24],
     id: "month",
     label: "30 days",

@@ -8,7 +8,8 @@
     "moduleResolution": "Bundler",
     "paths": {
       "@moritzbrantner/charts": ["./src/index.ts"],
-      "@moritzbrantner/charts/plain": ["./src/plain.tsx"]
+      "@moritzbrantner/charts/plain": ["./src/plain.tsx"],
+      "@moritzbrantner/charts/styles.css": ["./src/styles.css"]
     },
     "skipLibCheck": true,
     "strict": true,

@@ -37,12 +37,24 @@ export function createExampleDataSets(): ExampleDataSet[] {
   ];
 }
 
-export function createTelemetryPoints(): ChartSeriesPoint<TelemetryProperties>[] {
+/** Two minutes without traffic on day 29. An average hides them and the minimum shows them. */
+const dropout = { end: 28 * 24 + 6 + 2 / 60, start: 28 * 24 + 6 };
+
+/** Thirty days with one reading every 30 seconds, which is far more than a chart has pixels. */
+export function createLongTelemetryPoints() {
+  return createTelemetryPoints(1 / 120).map((point) =>
+    point.x >= dropout.start && point.x < dropout.end ? { ...point, y: 0 } : point,
+  );
+}
+
+export function createTelemetryPoints(stepHours = 0.25): ChartSeriesPoint<TelemetryProperties>[] {
   const points: ChartSeriesPoint<TelemetryProperties>[] = [];
   const channels: TelemetryProperties["channel"][] = ["direct", "partner", "marketplace"];
   const plans: TelemetryProperties["plan"][] = ["starter", "scale", "enterprise"];
+  const pointCount = Math.round((30 * 24) / stepHours) + 1;
 
-  for (let hour = 0; hour <= 30 * 24; hour += 0.25) {
+  for (let pointIndex = 0; pointIndex < pointCount; pointIndex += 1) {
+    const hour = pointIndex * stepHours;
     const day = hour / 24;
     const dayCycle = Math.sin((hour / 24) * Math.PI * 2 - 0.8);
     const weekCycle = Math.sin((day / 7) * Math.PI * 2);
@@ -67,7 +79,7 @@ export function createTelemetryPoints(): ChartSeriesPoint<TelemetryProperties>[]
     const revenue = y * (18 + seededWave(hour * 0.73) * 4);
 
     points.push({
-      id: `hour-${hour.toFixed(2)}`,
+      id: `reading-${pointIndex}`,
       label: formatHour(hour),
       metrics: {
         latency: Math.max(20, 120 - y * 0.32 + seededWave(hour * 2.2) * 12),
@@ -306,23 +318,32 @@ export const bandChartConfig = {
 export function gapDescription(behavior: "preserve" | "connect" | "zero-fill") {
   switch (behavior) {
     case "connect":
-      return "Drops empty rows and returns annotations for missing spans.";
+      return "Joins the edges of a gap and reports where it was.";
     case "zero-fill":
-      return "Keeps empty bins and renders them as zero values.";
+      return "Draws a gap as zero, for counts and totals.";
     case "preserve":
-      return "Keeps empty bins as null values for renderer-native gaps.";
+      return "Leaves a gap where readings are missing.";
   }
 }
 
 export function formatHour(value: number) {
-  const day = Math.floor(value / 24) + 1;
-  const hour = Math.round(value % 24);
+  const minutes = Math.round(value * 60);
+  const day = Math.floor(minutes / 1_440) + 1;
+  const hour = Math.floor(minutes / 60) % 24;
 
-  return `D${day} ${hour.toString().padStart(2, "0")}:00`;
+  return `D${day} ${padTime(hour)}:${padTime(minutes % 60)}`;
+}
+
+function padTime(value: number) {
+  return value.toString().padStart(2, "0");
 }
 
 export function formatCompact(value: number) {
   return formatNumber.format(value);
+}
+
+export function formatCount(value: number) {
+  return value.toLocaleString("en");
 }
 
 export function formatNullableCompact(value: number | null) {

@@ -2,8 +2,10 @@ import { Fragment } from "react";
 
 import {
   ChartEmptyState,
+  chartSvgTextClassName,
   createChartSvgTicks,
   formatCompactNumber,
+  getChartSvgTickAnchor,
   getDomainRatio,
   joinClassNames,
   renderChartSvgLegend,
@@ -35,7 +37,7 @@ export function ChartRidgelineSvg<TProperties = Record<string, unknown>>({
   const resolvedXAxis = resolveChartSvgAxis(xAxis, formatValue);
   const plot = {
     bottom: resolvedXAxis.visible ? 13 : 5,
-    left: showGroupLabels ? 25 : 6,
+    left: showGroupLabels ? 31 : 6,
     right: 5,
     top: 8,
   };
@@ -60,7 +62,9 @@ export function ChartRidgelineSvg<TProperties = Record<string, unknown>>({
     legend === undefined ? [{ color: "var(--primary)", label: "Bucket count" }] : legend;
 
   return (
-    <div className={joinClassNames("border border-border/60 bg-muted/20 p-3", className)}>
+    <div
+      className={joinClassNames("@container border border-border/60 bg-muted/20 p-3", className)}
+    >
       <svg
         viewBox={`0 0 ${viewWidth} ${viewHeight}`}
         role="img"
@@ -68,7 +72,7 @@ export function ChartRidgelineSvg<TProperties = Record<string, unknown>>({
         className="h-72 w-full"
       >
         {resolvedXAxis.visible
-          ? createChartSvgTicks(xDomain, resolvedXAxis.tickCount).map((tick) => {
+          ? createChartSvgTicks(xDomain, resolvedXAxis.tickCount).map((tick, tickIndex, ticks) => {
               const x = plot.left + getDomainRatio(tick, xDomain) * plotWidth;
 
               return (
@@ -84,9 +88,9 @@ export function ChartRidgelineSvg<TProperties = Record<string, unknown>>({
                   <text
                     x={x}
                     y={viewHeight - 2}
-                    textAnchor="middle"
+                    textAnchor={getChartSvgTickAnchor(tickIndex, ticks)}
                     fill="var(--muted-foreground)"
-                    fontSize="3.2"
+                    className={chartSvgTextClassName}
                   >
                     {resolvedXAxis.formatValue(tick)}
                   </text>
@@ -129,7 +133,7 @@ export function ChartRidgelineSvg<TProperties = Record<string, unknown>>({
                   y={baseline - 1.2}
                   textAnchor="end"
                   fill="var(--muted-foreground)"
-                  fontSize="3.1"
+                  className={chartSvgTextClassName}
                 >
                   {truncateChartText(group.groupLabel, 12)}
                 </text>
