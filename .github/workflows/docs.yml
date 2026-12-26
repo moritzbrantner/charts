@@ -48,7 +48,7 @@ jobs:
         uses: moritzbrantner/reusable-workflows/.github/actions/install-verified-wasm-cli@1d5d113f9c1cbfc2922c2c81b23b26e3a38b7e2e
         with:
           tool: wasm-pack
-          version: "0.14.0"
+          version: "0.15.2"
 
       - name: Setup Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
